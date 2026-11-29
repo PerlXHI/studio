@@ -264,6 +264,26 @@ body{overflow-x:clip}
   #main-content .page-view[data-page="services"] .service-card h3{font-size:1.12rem;line-height:1.3;margin:5px 0 8px}
   #main-content .page-view[data-page="services"] .service-card p{font-size:.88rem;line-height:1.6}
   #main-content .page-view[data-page="services"] .service-card .starting{margin-top:14px}
+  /* Mobile services hardening (2026-11-29): the last card's desktop
+     `grid-column:span 2` was never cancelled below 680px, so in the
+     1-column mobile grid it forced an implicit second column and the
+     cards overlapped / stretched. Cancel the span, let each card hug
+     its own content height, and keep any CMS thumbnail inside the art
+     box so a tall image cannot blow the card open. Desktop grid
+     (3 columns, last card spans 2) is untouched. */
+  #main-content .page-view[data-page="services"] .service-grid{
+    align-items:start;
+    grid-auto-columns:minmax(0,1fr);
+  }
+  #main-content .page-view[data-page="services"] .service-grid .service-card:last-child{
+    grid-column:auto;
+  }
+  #main-content .page-view[data-page="services"] .service-card .service-art img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
 
   /* Keep the three floating controls apart and inside the mobile safe area. */
   .contact-widget{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45}
@@ -280,6 +300,34 @@ body{overflow-x:clip}
     height:126px;
   }
   .theme-toggle{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:44;width:48px;height:48px}
+}
+/* Commission Status bar on narrow screens (2026-11-29): the batch text
+   ("November Batch") is absolutely centred on the card, which fits on
+   desktop (480-560px) but collides with the label and the LIVE pill
+   below ~490px, while the nowrap slots text spills past the right edge.
+   The old index.html mobile rules only wrapped the flex container and
+   never un-absoluted the batch, so the overlap survived. Below 600px
+   the batch becomes a normal full-width second row and the card is
+   allowed to wrap; the one-row desktop layout is untouched. */
+@media(max-width:600px){
+  .pv-hero-status.commission-status-card{
+    flex-wrap:wrap;
+    gap:8px 12px;
+    width:100%;
+    min-width:0;
+    padding:10px 12px;
+  }
+  .pv-hero-status .commission-status-batch{
+    position:static;
+    transform:none;
+    white-space:normal;
+    order:3;
+    flex:1 1 100%;
+    text-align:center;
+  }
+  .pv-hero-status .commission-status-right{
+    flex-wrap:wrap;
+  }
 }
 @media(max-width:380px){
   .pv-header .wrap{width:calc(100% - 24px)}
