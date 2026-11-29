@@ -292,14 +292,23 @@ body{overflow-x:clip}
   .contact-menu{width:min(230px,calc(100vw - 24px))}
   .pv-audio-dock{right:72px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:46;width:48px;height:48px}
   .pv-audio-compact{width:48px;height:48px}
-  .pv-audio-dock:hover .pv-audio-panel,
-  .pv-audio-dock:focus-within .pv-audio-panel,
   .pv-audio-dock.is-open .pv-audio-panel,
   .pv-audio-dock.is-playing .pv-audio-panel{
     width:min(306px,calc(100vw - 24px));
     height:126px;
   }
   .theme-toggle{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:44;width:48px;height:48px}
+}
+
+/* Audio dock hover (2026-11-30): :hover/:focus-within expand the panel only on
+   hover-capable devices. On touch the panel opens/closes only via .is-open
+   (toggle button) — otherwise the sticky touch :hover keeps it stuck open. */
+@media(max-width:680px) and (hover:hover){
+  .pv-audio-dock:hover .pv-audio-panel,
+  .pv-audio-dock:focus-within .pv-audio-panel{
+    width:min(306px,calc(100vw - 24px));
+    height:126px;
+  }
 }
 /* Commission Status bar on narrow screens (2026-11-29): the batch text
    ("November Batch") is absolutely centred on the card, which fits on

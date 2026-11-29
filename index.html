@@ -1373,7 +1373,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* FLOATING AUDIO PLAYER */
 .pv-audio-dock{position:fixed;right:88px;bottom:22px;z-index:49;width:54px;height:54px}
 .pv-audio-panel{position:absolute;right:0;bottom:0;width:54px;height:54px;overflow:hidden;opacity:0;pointer-events:none;display:grid;grid-template-columns:1fr;align-content:center;gap:7px;padding:12px 64px 12px 14px;border:1px solid #e5d6ef;border-radius:23px;background:rgba(255,252,255,.97);box-shadow:0 13px 34px rgba(66,40,85,.17);backdrop-filter:blur(18px);transform:translateY(5px);transition:width .28s ease,height .28s ease,opacity .2s ease,transform .28s ease}
-.pv-audio-dock:hover .pv-audio-panel,.pv-audio-dock:focus-within .pv-audio-panel,.pv-audio-dock.is-open .pv-audio-panel,.pv-audio-dock.is-playing .pv-audio-panel{width:306px;height:126px;opacity:1;pointer-events:auto;transform:translateY(0);padding:12px 60px 11px 14px}
+.pv-audio-dock.is-open .pv-audio-panel,.pv-audio-dock.is-playing .pv-audio-panel{width:306px;height:126px;opacity:1;pointer-events:auto;transform:translateY(0);padding:12px 60px 11px 14px}
+@media(hover:hover){.pv-audio-dock:hover .pv-audio-panel,.pv-audio-dock:focus-within .pv-audio-panel{width:306px;height:126px;opacity:1;pointer-events:auto;transform:translateY(0);padding:12px 60px 11px 14px}}
 .pv-audio-compact{position:absolute;right:0;bottom:0;z-index:2;width:54px;height:54px;display:grid;place-items:center;border:1px solid #e5d6ef;border-radius:50%;background:linear-gradient(145deg,#fff,#f7eaff);color:#7744a8;box-shadow:0 9px 26px rgba(79,48,102,.16);cursor:pointer;transition:transform .2s ease,background .2s ease}
 .pv-audio-compact:hover{transform:translateY(-3px);background:#f9e6f5}
 .pv-audio-bars{display:flex;align-items:center;justify-content:center;gap:3px;height:23px}
@@ -1399,7 +1400,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pv-audio-dock[data-empty=true] .pv-audio-empty{display:block}
 .pv-audio-dock[data-empty=true] .pv-audio-controls,.pv-audio-dock[data-empty=true] .pv-audio-seek{opacity:.42}
 .pv-audio-dock[data-empty=true] .pv-audio-track img{opacity:.72}
-@media(max-width:560px){.pv-audio-dock{right:76px;bottom:15px}.pv-audio-dock:hover .pv-audio-panel,.pv-audio-dock:focus-within .pv-audio-panel,.pv-audio-dock.is-open .pv-audio-panel,.pv-audio-dock.is-playing .pv-audio-panel{width:min(292px,calc(100vw - 92px));height:126px}.pv-audio-copy strong,.pv-audio-copy span{max-width:155px}.pv-audio-compact{width:49px;height:49px}}
+@media(max-width:560px){.pv-audio-dock{right:76px;bottom:15px}.pv-audio-dock.is-open .pv-audio-panel,.pv-audio-dock.is-playing .pv-audio-panel{width:min(292px,calc(100vw - 92px));height:126px}.pv-audio-copy strong,.pv-audio-copy span{max-width:155px}.pv-audio-compact{width:49px;height:49px}}
+@media(max-width:560px) and (hover:hover){.pv-audio-dock:hover .pv-audio-panel,.pv-audio-dock:focus-within .pv-audio-panel{width:min(292px,calc(100vw - 92px));height:126px}}
 @media(prefers-reduced-motion:reduce){.pv-audio-dock *,.pv-audio-compact{animation:none!important;transition:none!important}}
 /* LIGHT / NIGHT TOKENS: keep every section readable in either theme */
 html[data-theme="dark"]{
@@ -1478,7 +1480,8 @@ html[data-theme="dark"] .page-view:not([data-page="home"]) .faq details{backgrou
 html[data-theme="dark"] .page-view:not([data-page="home"]) .faq summary{color:#f0eafa}
 html[data-theme="dark"] .page-view:not([data-page="home"]) .faq details p{color:#c9bdd4}
 html[data-theme="dark"] .pv-header .navlink:focus-visible,html[data-theme="dark"] .pv-audio-controls button:focus-visible{outline-color:#ff91c2}
-@media(max-width:560px){.pv-audio-dock{right:74px}.pv-audio-dock:hover .pv-audio-panel,.pv-audio-dock:focus-within .pv-audio-panel,.pv-audio-dock.is-open .pv-audio-panel,.pv-audio-dock.is-playing .pv-audio-panel{width:min(286px,calc(100vw - 90px))}}
+@media(max-width:560px){.pv-audio-dock{right:74px}.pv-audio-dock.is-open .pv-audio-panel,.pv-audio-dock.is-playing .pv-audio-panel{width:min(286px,calc(100vw - 90px))}}
+@media(max-width:560px) and (hover:hover){.pv-audio-dock:hover .pv-audio-panel,.pv-audio-dock:focus-within .pv-audio-panel{width:min(286px,calc(100vw - 90px))}}
 
 
 /* IMAGE / ICON DIMENSIONS — retain native proportions and crisp source pixels */
@@ -2984,8 +2987,8 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  audio.addEventListener("ended",function(){if(tracks.length>1&&!audio.loop)loadTrack(current+1,true);sync()});
  audio.addEventListener("error",function(){if(currentTrack())artist.textContent="Audio file could not be loaded";sync()});
  seek.addEventListener("input",function(){if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=audio.duration*(Number(seek.value)/100)});
- dock.addEventListener("mouseenter",()=>{dock.classList.add("is-open");compact.setAttribute("aria-expanded","true")});
- dock.addEventListener("mouseleave",()=>{if(!dock.classList.contains("is-playing")){dock.classList.remove("is-open");compact.setAttribute("aria-expanded","false")}});
+ /* Audio dock hover (2026-11-30): hover open/close only on devices with a real hover capability. On touch the panel opens/closes only via the toggle button (.is-open) — otherwise the tap fires mouseenter then click, and the sticky touch :hover keeps the panel stuck open. */
+ if(window.matchMedia("(hover: hover)").matches){dock.addEventListener("mouseenter",()=>{dock.classList.add("is-open");compact.setAttribute("aria-expanded","true")});dock.addEventListener("mouseleave",()=>{if(!dock.classList.contains("is-playing")){dock.classList.remove("is-open");compact.setAttribute("aria-expanded","false")}})}
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&dock.classList.contains("is-open")){dock.classList.remove("is-open");compact.setAttribute("aria-expanded","false")}});
 })();
 
