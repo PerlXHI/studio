@@ -317,16 +317,30 @@ body{overflow-x:clip}
     min-width:0;
     padding:10px 12px;
   }
+  /* Follow-up (2026-11-29): the WAITLIST pill was still stuck on row 1,
+     squeezed between the label and the slots and covering the "2".
+     .commission-status-right becomes display:contents, so the pill and
+     the slots become direct flex items of the card: the pill (order 4)
+     joins the batch (order 3) on one centred second row, while row 1
+     keeps COMMISSION STATUS left and the slots right (space-between).
+     The outer auto margins centre the batch+pill pair as one group. */
+  .pv-hero-status .commission-status-right{
+    display:contents;
+  }
   .pv-hero-status .commission-status-batch{
     position:static;
     transform:none;
     white-space:normal;
     order:3;
-    flex:1 1 100%;
+    flex:0 1 auto;
+    margin-left:auto;
     text-align:center;
   }
-  .pv-hero-status .commission-status-right{
-    flex-wrap:wrap;
+  .pv-hero-status .commission-status-live{
+    order:4;
+    flex:0 1 auto;
+    margin-left:0;
+    margin-right:auto;
   }
 }
 @media(max-width:380px){
