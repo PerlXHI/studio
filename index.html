@@ -3033,25 +3033,28 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   function draw(timestamp){
    if(audio.paused||audio.ended){stopReactiveWave();return}
    const delta=lastFrame?Math.min((timestamp-lastFrame)/1000,.05):.016;lastFrame=timestamp;
-   let bass=0;
+   let bass=0,bassSamples=0;
    if(visualAnalyser&&freq){
     visualAnalyser.getByteFrequencyData(freq);
     const maxBin=Math.max(2,freq.length-1);
     for(let i=0;i<spectrumPointCount;i++){
      const t=i/Math.max(1,spectrumPointCount-1);
-     // Compress the bass-heavy lower bins toward the left edge so the
-     // midrange and treble have enough horizontal room to animate as well.
-     const frequencyPosition=Math.pow(t,.78);
+     // Mirror frequency positions around the centre: bass begins in the
+     // middle, while mids and highs spread evenly toward both outer edges.
+     const distanceFromCenter=Math.abs(t-.5)*2;
+     const frequencyPosition=Math.pow(distanceFromCenter,.78);
      const bin=Math.min(maxBin,Math.max(1,Math.floor(1+frequencyPosition*(maxBin*.88))));
      const raw=freq[bin]/255;
-     // Gentle nonlinear compression reveals quieter upper frequencies
-     // without flattening the natural dynamics of the audio.
-     const balancedLevel=Math.min(1,Math.pow(raw,.76)*(1+.18*t));
+     // Gentle nonlinear compression keeps quieter upper frequencies visible.
+     // The small outward compensation is mirrored on both sides.
+     const balancedLevel=Math.min(1,Math.pow(raw,.76)*(1+.18*distanceFromCenter));
      const target=1.5+balancedLevel*76;
      spectrumLevels[i]+=(target-spectrumLevels[i])*(1-Math.exp(-delta*(target>spectrumLevels[i]?18:7)));
-     if(i<16)bass+=raw;
+     // Measure bass near the centre so the transient accent follows the
+     // new centre-outward layout instead of sampling only the left edge.
+     if(distanceFromCenter<.18){bass+=raw;bassSamples++;}
     }
-    bass/=16;
+    bass=bassSamples?bass/bassSamples:0;
     drawSpectrumLine();
    }
    const transient=Math.max(0,Math.min(1,(bass-previousBass-.012)*8));
