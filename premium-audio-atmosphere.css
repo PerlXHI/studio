@@ -220,3 +220,15 @@ body::after{
   position:sticky;
   z-index:1000;
 }
+
+
+/* Dark theme fix: the earlier dark-only data-URI rule had stronger
+   selector specificity than the shared body::after rule, so it kept
+   overriding the final SVG asset. Reuse the verified SVG and lift contrast. */
+html[data-theme="dark"] body::after{
+  background-image:url("/assets/illustrations/signature-background-waveform.svg");
+  opacity:1;
+  filter:brightness(1.22) drop-shadow(0 0 9px rgba(198,171,242,.28));
+  background-position:center 8vh;
+  background-size:min(1600px,118vw) 520px;
+}
