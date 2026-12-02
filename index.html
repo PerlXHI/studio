@@ -3035,8 +3035,9 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  }
  function applyVolume(){
   const level=isMuted?0:volumeLevel;
+  const track=currentTrack(),normalizationGain=track&&Number.isFinite(track.normalizationGain)?track.normalizationGain:1;
   if(visualGain&&visualContext){visualGain.gain.setTargetAtTime(level,visualContext.currentTime,.015);audio.volume=1;audio.muted=false}
-  else{audio.volume=volumeLevel;audio.muted=isMuted}
+  else{audio.volume=Math.min(1,volumeLevel*normalizationGain);audio.muted=isMuted}
   syncVolumeUi();
  }
  function saveVolume(){try{localStorage.setItem("pv_audio_volume",JSON.stringify({volume:volumeLevel,muted:isMuted}))}catch(error){}}
@@ -3051,7 +3052,9 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
    visualAnalyser=visualContext.createAnalyser();visualAnalyser.fftSize=1024;visualAnalyser.smoothingTimeConstant=.78;
    visualSource=visualContext.createMediaElementSource(audio);
    visualGain=visualContext.createGain();visualGain.gain.value=isMuted?0:volumeLevel;
-   visualSource.connect(visualAnalyser);visualAnalyser.connect(visualGain);visualGain.connect(visualContext.destination);
+   const trackGain=visualContext.createGain();trackGain.gain.value=currentTrack()&&Number.isFinite(currentTrack().normalizationGain)?currentTrack().normalizationGain:1;
+   visualSource.connect(visualAnalyser);visualAnalyser.connect(trackGain);trackGain.connect(visualGain);visualGain.connect(visualContext.destination);
+   visualGain._perivelleTrackGain=trackGain;
    audio.volume=1;audio.muted=false;
    return true;
   }catch(error){visualAnalyser=null;return false}
@@ -3178,6 +3181,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   if(!tracks.length)return;
   current=(index+tracks.length)%tracks.length;
   const track=currentTrack();
+  if(visualGain&&visualContext&&visualGain._perivelleTrackGain){const g=Number.isFinite(track.normalizationGain)?track.normalizationGain:1;visualGain._perivelleTrackGain.gain.setTargetAtTime(g,visualContext.currentTime,.025)}
   audio.pause();stopReactiveWave();visualRetry=false;audio.crossOrigin="anonymous";audio.src=track.src;audio.loop=track.loop!==false;audio.load();
   title.textContent=track.title;artist.textContent=track.artist||"Perivelle Studio";
   dock.dataset.coverEmpty=String(!track.cover);
@@ -3210,7 +3214,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  };
  window.perivelleSetAudioPlayer=function(config){
   const source=Array.isArray(config?.tracks)?config.tracks:[];
-  tracks=(config?.enabled===false?[]:source).map(item=>({title:String(item.title||"").trim(),artist:String(item.artist||"").trim(),src:safeUrl(item.src),cover:safeUrl(item.cover),loop:item.loop!==false})).filter(item=>item.title&&item.src);
+  tracks=(config?.enabled===false?[]:source).map(item=>({title:String(item.title||"").trim(),artist:String(item.artist||"").trim(),src:safeUrl(item.src),cover:safeUrl(item.cover),loop:item.loop!==false,normalizationGain:Number.isFinite(Number(item.normalizationGain))?Math.max(.25,Math.min(2.5,Number(item.normalizationGain))):1})).filter(item=>item.title&&item.src);
   current=0;
   if(!tracks.length){
    audio.pause();audio.removeAttribute("src");audio.load();
