@@ -3187,6 +3187,13 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   empty.hidden=true;sync();
   if(autoplay)audio.play().catch(()=>{artist.textContent="Tap play to start audio";sync()});
  }
+ window.perivellePlayAudio=function(){
+  if(!currentTrack()){window.perivelleAudioAutoplayPending=true;return false}
+  window.perivelleAudioAutoplayPending=false;
+  const attempt=audio.play();
+  if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>{artist.textContent="Tap play to start audio";sync()});
+  return true;
+ };
  window.perivelleSetAudioPlayer=function(config){
   const source=Array.isArray(config?.tracks)?config.tracks:[];
   tracks=(config?.enabled===false?[]:source).map(item=>({title:String(item.title||"").trim(),artist:String(item.artist||"").trim(),src:safeUrl(item.src),cover:safeUrl(item.cover),loop:item.loop!==false})).filter(item=>item.title&&item.src);
@@ -3196,7 +3203,9 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
    dock.dataset.empty="true";dock.dataset.coverEmpty="true";title.textContent="Your next audio release";artist.textContent="Perivelle Studio · Original audio";
    cover.src="/assets/brand/perivelle-audio-cover.svg";play.disabled=true;previous.disabled=true;next.disabled=true;seek.disabled=true;empty.hidden=false;sync();return;
   }
-  loadTrack(0,false);
+  const shouldAutoplay=window.perivelleAudioAutoplayPending===true;
+  window.perivelleAudioAutoplayPending=false;
+  loadTrack(0,shouldAutoplay);
  };
  volumeSlider.addEventListener("input",function(){setVolume(volumeSlider.value)});
  volumeToggle.addEventListener("click",function(){if(isMuted||volumeLevel===0){if(volumeLevel===0)volumeLevel=.72;setMuted(false)}else setMuted(true)});
@@ -3922,7 +3931,11 @@ setLanguage("en");
   try{sessionStorage.setItem("pv_audio_preference",mode)}catch(e){}
   document.documentElement.dataset.audio=mode;
   gate.classList.add("is-leaving");
-  if(mode==="on")playWelcomeTone();
+  if(mode==="on"){
+   playWelcomeTone();
+   window.perivelleAudioAutoplayPending=true;
+   if(typeof window.perivellePlayAudio==="function")window.perivellePlayAudio();
+  }
   window.setTimeout(function(){gate.remove();document.documentElement.classList.add("pv-welcome-complete")},360);
  }
  gate.querySelectorAll("[data-welcome-audio]").forEach(function(button){
