@@ -1180,6 +1180,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pv-orbit-b{width:72%;height:60%;transform:rotate(24deg);border-color:rgba(255,112,169,.28)}
 .pv-spark{position:absolute;color:var(--pv-pink);font-size:2.2rem;text-shadow:0 0 18px rgba(255,80,147,.35)}
 .pv-spark-a{top:8%;right:17%}.pv-spark-b{top:24%;left:3%;font-size:1.55rem;color:#a675e5}.pv-spark-c{bottom:12%;right:8%;font-size:1.55rem}
+.pv-wave-card{position:absolute;z-index:3;top:15%;right:0;display:flex;align-items:center;gap:4px;padding:13px 16px;border:1px solid #ffffffc9;border-radius:16px;background:rgba(255,255,255,.7);box-shadow:0 12px 28px rgba(84,48,115,.1);transform:rotate(5deg)}
+.pv-wave-card span,.pv-wave-card i{display:block;width:3px;border-radius:8px;background:linear-gradient(180deg,#bd86ec,#fa72b3)}
+.pv-wave-card span{height:13px}.pv-wave-card i{height:25px}.pv-wave-card i:nth-child(2n){height:18px}.pv-wave-card i:nth-child(3n){height:32px}.pv-wave-card i:nth-child(4n){height:11px}
 .pv-art-caption{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);padding:7px 13px;border:1px solid #ffffffbd;border-radius:999px;background:#fff9;color:#9677ad;font-size:.58rem;font-weight:800;letter-spacing:.15em;white-space:nowrap}
 .pv-caption-dot{display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:var(--pv-pink)}
 @keyframes pv-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -2301,6 +2304,37 @@ html[data-theme="dark"] .featured-audio-label{color:#c0b2e7}
 html[data-theme="dark"] .featured-audio-time{color:#b4aec8}
 @media(max-width:560px){.featured-audio-player{gap:10px;padding:11px 12px}.featured-audio-play{flex-basis:36px;width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.featured-audio-play{transition:none}}
+
+/* HERO MASCOT WAVEFORM — restored per request */
+.pv-wave-card{
+ min-height:58px;
+ backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(14px);
+ transition:background .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.pv-wave-card span,.pv-wave-card i{
+ box-shadow:0 0 7px rgba(189,134,236,.12);
+}
+html[data-theme="dark"] .pv-wave-card{
+ background:linear-gradient(145deg,rgba(35,25,49,.97),rgba(48,31,61,.95))!important;
+ border-color:#775b8d!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="dark"] .pv-wave-card span,
+html[data-theme="dark"] .pv-wave-card i{
+ background:linear-gradient(180deg,#e1b7ff 0%,#ff91c2 100%)!important;
+ box-shadow:0 0 9px rgba(220,154,255,.28);
+}
+
+@media(max-width:760px){
+ .pv-wave-card{right:clamp(8px,4vw,22px)}
+}
+@media(max-width:520px){
+ .pv-wave-card{top:6%;right:0;padding:11px 13px;gap:3px}
+}
+@media(prefers-reduced-motion:reduce){
+ .pv-wave-card{transition:none}
+}
 </style>
 <link rel="stylesheet" href="site-polish.css">
 <link rel="stylesheet" href="phase-5-polish.css">
@@ -2370,6 +2404,7 @@ html[data-theme="dark"] .featured-audio-time{color:#b4aec8}
         <span class="pv-spark pv-spark-a" aria-hidden="true">✦</span>
         <span class="pv-spark pv-spark-b" aria-hidden="true">✧</span>
         <span class="pv-spark pv-spark-c" aria-hidden="true">✦</span>
+        <div class="pv-wave-card" aria-hidden="true"><span></span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <img class="pv-mascot" src="assets/brand/hero-mascot.webp" alt="Perivelle's sleepy white fox mascot wearing pink and purple headphones" width="640" height="397" fetchpriority="high">
         <div class="pv-art-caption"><span class="pv-caption-dot"></span> A LITTLE MAGIC IN EVERY NOTE</div>
       </div>
