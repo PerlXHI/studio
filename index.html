@@ -2341,14 +2341,18 @@ html[data-theme="dark"] .pv-wave-card i{
 <link rel="stylesheet" href="premium-audio-atmosphere.css">
 </head>
 <body>
-<svg id="pvBeatWaveOverlay" class="pv-beat-wave-overlay" viewBox="0 0 1600 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+<svg id="pvBeatWaveOverlay" class="pv-beat-wave-overlay" viewBox="0 0 1600 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">
   <defs>
-    <filter id="pvBeatWaveWarp" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
-      <feTurbulence id="pvBeatWaveNoise" type="fractalNoise" baseFrequency=".002 .012" numOctaves="1" seed="8" result="waveNoise"/>
-      <feDisplacementMap id="pvBeatWaveDisplace" in="SourceGraphic" in2="waveNoise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
+    <linearGradient id="pvSpectrumLineGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A98CCB" stop-opacity=".18"/>
+      <stop offset=".22" stop-color="#C5A9E6" stop-opacity=".78"/>
+      <stop offset=".52" stop-color="#E8D9FA" stop-opacity=".96"/>
+      <stop offset=".78" stop-color="#C5A9E6" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#A98CCB" stop-opacity=".18"/>
+    </linearGradient>
   </defs>
-  <image href="/assets/illustrations/signature-background-waveform.svg" x="0" y="0" width="1600" height="520" filter="url(#pvBeatWaveWarp)"/>
+  <path id="pvSpectrumLineGlow" fill="none" stroke="url(#pvSpectrumLineGradient)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".16"/>
+  <path id="pvSpectrumLine" fill="none" stroke="url(#pvSpectrumLineGradient)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
 </svg>
 
 <div class="pv-welcome-gate" id="pvWelcomeGate" role="dialog" aria-modal="true" aria-labelledby="pvWelcomeTitle">
@@ -2967,41 +2971,68 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
    return true;
   }catch(error){visualAnalyser=null;return false}
  }
- const beatDisplace=document.getElementById("pvBeatWaveDisplace");
- const beatNoise=document.getElementById("pvBeatWaveNoise");
+ const spectrumLine=document.getElementById("pvSpectrumLine");
+ const spectrumLineGlow=document.getElementById("pvSpectrumLineGlow");
+ const spectrumPointCount=96;
+ const spectrumLevels=new Float32Array(spectrumPointCount);
+ function buildSpectrumPath(){
+  const points=[];
+  for(let i=0;i<spectrumPointCount;i++){
+   const x=18+(i/(spectrumPointCount-1))*1564;
+   const y=260-spectrumLevels[i];
+   points.push([x,y]);
+  }
+  let d="M "+points[0][0].toFixed(1)+" "+points[0][1].toFixed(1);
+  for(let i=1;i<points.length-1;i++){
+   const midX=(points[i][0]+points[i+1][0])/2;
+   const midY=(points[i][1]+points[i+1][1])/2;
+   d+=" Q "+points[i][0].toFixed(1)+" "+points[i][1].toFixed(1)+" "+midX.toFixed(1)+" "+midY.toFixed(1);
+  }
+  const last=points[points.length-1];
+  d+=" T "+last[0].toFixed(1)+" "+last[1].toFixed(1);
+  return d;
+ }
  function stopReactiveWave(){
   if(visualFrame){cancelAnimationFrame(visualFrame);visualFrame=0}
   document.documentElement.classList.remove("pv-wave-playing");
   document.documentElement.style.setProperty("--pv-wave-accent","0");
-  if(beatDisplace)beatDisplace.setAttribute("scale","0");
-  if(beatNoise)beatNoise.setAttribute("baseFrequency",".002 .012");
+  spectrumLevels.fill(0);
+  const flatPath="M 18 260 Q 800 260 1582 260";
+  if(spectrumLine)spectrumLine.setAttribute("d",flatPath);
+  if(spectrumLineGlow)spectrumLineGlow.setAttribute("d",flatPath);
  }
  function startReactiveWave(){
   if(reducedMotion)return;
   document.documentElement.classList.add("pv-wave-playing");
-  const analyserReady=setupVisualAnalyser();
+  const analyserReady=!!visualAnalyser;
   if(analyserReady&&visualContext.state==="suspended")visualContext.resume().catch(function(){});
   if(visualFrame)return;
   const freq=analyserReady?new Uint8Array(visualAnalyser.frequencyBinCount):null;
-  let previousBass=0,smoothedBass=0,smoothedTransient=0,lastFrame=0;
+  let previousBass=0,smoothedTransient=0,lastFrame=0;
   function draw(timestamp){
    if(audio.paused||audio.ended){stopReactiveWave();return}
    const delta=lastFrame?Math.min((timestamp-lastFrame)/1000,.05):.016;lastFrame=timestamp;
-   let bass=0,transient=0;
+   let bass=0;
    if(visualAnalyser&&freq){
     visualAnalyser.getByteFrequencyData(freq);
-    const count=Math.min(18,freq.length);
-    for(let i=1;i<count;i++)bass+=freq[i];
-    bass/=Math.max(1,count-1)*255;
-    smoothedBass+=(bass-smoothedBass)*(1-Math.exp(-delta*8));
-    transient=Math.max(0,Math.min(1,(bass-previousBass-.018)*7));
-    previousBass=previousBass*.78+bass*.22;
-    smoothedTransient+=(transient-smoothedTransient)*(1-Math.exp(-delta*(transient>smoothedTransient?24:7)));
+    const maxBin=Math.max(2,freq.length-1);
+    for(let i=0;i<spectrumPointCount;i++){
+     const t=i/Math.max(1,spectrumPointCount-1);
+     const bin=Math.min(maxBin,Math.max(1,Math.floor(1+Math.pow(t,2.05)*(maxBin*.88))));
+     const raw=freq[bin]/255;
+     const target=2+Math.pow(raw,1.12)*112;
+     spectrumLevels[i]+=(target-spectrumLevels[i])*(1-Math.exp(-delta*(target>spectrumLevels[i]?20:8)));
+     if(i<16)bass+=raw;
+    }
+    bass/=16;
+    const path=buildSpectrumPath();
+    if(spectrumLine)spectrumLine.setAttribute("d",path);
+    if(spectrumLineGlow)spectrumLineGlow.setAttribute("d",path);
    }
-   const accent=Math.min(1,smoothedTransient);
-   if(beatDisplace)beatDisplace.setAttribute("scale",(1.5+smoothedBass*7+accent*24).toFixed(2));
-   if(beatNoise)beatNoise.setAttribute("baseFrequency",(0.0018+smoothedBass*.0012).toFixed(4)+" .012");
-   document.documentElement.style.setProperty("--pv-wave-accent",accent.toFixed(3));
+   const transient=Math.max(0,Math.min(1,(bass-previousBass-.012)*8));
+   previousBass=previousBass*.76+bass*.24;
+   smoothedTransient+=(transient-smoothedTransient)*(1-Math.exp(-delta*(transient>smoothedTransient?24:7)));
+   document.documentElement.style.setProperty("--pv-wave-accent",smoothedTransient.toFixed(3));
    visualFrame=requestAnimationFrame(draw);
   }
   visualFrame=requestAnimationFrame(draw);
