@@ -331,7 +331,7 @@ html:not([data-theme="dark"]) #main-content .page-view :is(.featured-portfolio-c
 }
 
 
-/* Live audio spectrum replaces the static signature line only during playback. */
+/* Live audio spectrum: one smooth continuous line, never vertical bars. */
 html.pv-wave-playing body::after{opacity:0!important}
 .pv-beat-wave-overlay{
   position:fixed;z-index:0;top:8vh;left:50%;display:none;
