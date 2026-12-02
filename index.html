@@ -3004,7 +3004,9 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  function startReactiveWave(){
   if(reducedMotion)return;
   document.documentElement.classList.add("pv-wave-playing");
-  const analyserReady=!!visualAnalyser;
+  // Create the Web Audio analyser on the first playback. Without this call,
+  // visualAnalyser stays null and the signature line remains flat forever.
+  const analyserReady=setupVisualAnalyser();
   if(analyserReady&&visualContext.state==="suspended")visualContext.resume().catch(function(){});
   if(visualFrame)return;
   const freq=analyserReady?new Uint8Array(visualAnalyser.frequencyBinCount):null;
