@@ -2343,12 +2343,94 @@ html[data-theme="dark"] .pv-wave-card i{
 <body>
 <svg id="pvBeatWaveOverlay" class="pv-beat-wave-overlay" viewBox="0 0 1600 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
   <defs>
-    <filter id="pvBeatWaveWarp" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
-      <feTurbulence id="pvBeatWaveNoise" type="fractalNoise" baseFrequency=".002 .012" numOctaves="1" seed="8" result="waveNoise"/>
-      <feDisplacementMap id="pvBeatWaveDisplace" in="SourceGraphic" in2="waveNoise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
+    <linearGradient id="pvSpectrumGradient" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#EAD9FA" stop-opacity=".82"/>
+      <stop offset=".5" stop-color="#B99AD9" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#D8B7EA" stop-opacity=".72"/>
+    </linearGradient>
   </defs>
-  <image href="/assets/illustrations/signature-background-waveform.svg" x="0" y="0" width="1600" height="520" filter="url(#pvBeatWaveWarp)"/>
+  <g id="pvSpectrumBars" fill="url(#pvSpectrumGradient)" opacity=".9">
+    <rect class="pv-spectrum-bar" x="10" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="30" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="50" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="70" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="90" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="110" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="130" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="150" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="170" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="190" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="210" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="230" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="250" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="270" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="290" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="310" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="330" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="350" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="370" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="390" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="410" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="430" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="450" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="470" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="490" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="510" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="530" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="550" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="570" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="590" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="610" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="630" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="650" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="670" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="690" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="710" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="730" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="750" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="770" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="790" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="810" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="830" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="850" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="870" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="890" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="910" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="930" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="950" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="970" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="990" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1010" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1030" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1050" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1070" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1090" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1110" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1130" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1150" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1170" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1190" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1210" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1230" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1250" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1270" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1290" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1310" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1330" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1350" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1370" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1390" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1410" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1430" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1450" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1470" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1490" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1510" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1530" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1550" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1570" y="258" width="5" height="4" rx="2"/>
+    <rect class="pv-spectrum-bar" x="1590" y="258" width="5" height="4" rx="2"/>
+  </g>
 </svg>
 
 <div class="pv-welcome-gate" id="pvWelcomeGate" role="dialog" aria-modal="true" aria-labelledby="pvWelcomeTitle">
@@ -2967,14 +3049,14 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
    return true;
   }catch(error){visualAnalyser=null;return false}
  }
- const beatDisplace=document.getElementById("pvBeatWaveDisplace");
- const beatNoise=document.getElementById("pvBeatWaveNoise");
+ const spectrumBars=Array.from(document.querySelectorAll("#pvSpectrumBars .pv-spectrum-bar"));
+ const spectrumLevels=new Float32Array(spectrumBars.length);
  function stopReactiveWave(){
   if(visualFrame){cancelAnimationFrame(visualFrame);visualFrame=0}
   document.documentElement.classList.remove("pv-wave-playing");
   document.documentElement.style.setProperty("--pv-wave-accent","0");
-  if(beatDisplace)beatDisplace.setAttribute("scale","0");
-  if(beatNoise)beatNoise.setAttribute("baseFrequency",".002 .012");
+  spectrumLevels.fill(0);
+  spectrumBars.forEach(function(bar){bar.setAttribute("y","258");bar.setAttribute("height","4")});
  }
  function startReactiveWave(){
   if(reducedMotion)return;
@@ -2983,25 +3065,33 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   if(analyserReady&&visualContext.state==="suspended")visualContext.resume().catch(function(){});
   if(visualFrame)return;
   const freq=analyserReady?new Uint8Array(visualAnalyser.frequencyBinCount):null;
-  let previousBass=0,smoothedBass=0,smoothedTransient=0,lastFrame=0;
+  let previousBass=0,smoothedTransient=0,lastFrame=0;
   function draw(timestamp){
    if(audio.paused||audio.ended){stopReactiveWave();return}
    const delta=lastFrame?Math.min((timestamp-lastFrame)/1000,.05):.016;lastFrame=timestamp;
-   let bass=0,transient=0;
+   let bass=0;
    if(visualAnalyser&&freq){
     visualAnalyser.getByteFrequencyData(freq);
-    const count=Math.min(18,freq.length);
-    for(let i=1;i<count;i++)bass+=freq[i];
-    bass/=Math.max(1,count-1)*255;
-    smoothedBass+=(bass-smoothedBass)*(1-Math.exp(-delta*8));
-    transient=Math.max(0,Math.min(1,(bass-previousBass-.018)*7));
-    previousBass=previousBass*.78+bass*.22;
-    smoothedTransient+=(transient-smoothedTransient)*(1-Math.exp(-delta*(transient>smoothedTransient?24:7)));
+    const maxBin=Math.max(2,freq.length-1);
+    for(let i=0;i<spectrumBars.length;i++){
+     // Logarithmic bin spacing gives bass and treble their own visible space.
+     const t=i/Math.max(1,spectrumBars.length-1);
+     const bin=Math.min(maxBin,Math.max(1,Math.floor(1+Math.pow(t,2.15)*(maxBin*.42))));
+     const raw=freq[bin]/255;
+     const shaped=Math.pow(raw,1.18);
+     const target=2+shaped*92;
+     spectrumLevels[i]+=(target-spectrumLevels[i])*(1-Math.exp(-delta*(target>spectrumLevels[i]?22:9)));
+     const height=Math.max(2,spectrumLevels[i]);
+     spectrumBars[i].setAttribute("y",(260-height).toFixed(1));
+     spectrumBars[i].setAttribute("height",(height*2).toFixed(1));
+     if(i<16)bass+=raw;
+    }
+    bass/=Math.min(16,spectrumBars.length);
    }
-   const accent=Math.min(1,smoothedTransient);
-   if(beatDisplace)beatDisplace.setAttribute("scale",(1.5+smoothedBass*7+accent*24).toFixed(2));
-   if(beatNoise)beatNoise.setAttribute("baseFrequency",(0.0018+smoothedBass*.0012).toFixed(4)+" .012");
-   document.documentElement.style.setProperty("--pv-wave-accent",accent.toFixed(3));
+   const transient=Math.max(0,Math.min(1,(bass-previousBass-.012)*8));
+   previousBass=previousBass*.76+bass*.24;
+   smoothedTransient+=(transient-smoothedTransient)*(1-Math.exp(-delta*(transient>smoothedTransient?24:7)));
+   document.documentElement.style.setProperty("--pv-wave-accent",smoothedTransient.toFixed(3));
    visualFrame=requestAnimationFrame(draw);
   }
   visualFrame=requestAnimationFrame(draw);
