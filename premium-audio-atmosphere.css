@@ -331,17 +331,20 @@ html:not([data-theme="dark"]) #main-content .page-view :is(.featured-portfolio-c
 }
 
 
-/* Audio-reactive signature waveform. CSS provides the reliable base
-   movement; live audio analysis adds a restrained transient accent when available. */
-html.pv-wave-playing body::after{
-  animation:pvSignatureWaveDrift 7s ease-in-out infinite;
-  opacity:calc(.96 + var(--pv-wave-accent,0)*.08);
-  will-change:background-position,opacity;
+/* Beat-shaped waveform: displace the SVG paths themselves rather than
+   translating or scaling the complete background artwork. */
+html.pv-wave-playing body::after{opacity:0!important}
+.pv-beat-wave-overlay{
+  position:fixed;z-index:0;top:8vh;left:50%;display:none;
+  width:min(1600px,118vw);height:520px;overflow:visible;
+  pointer-events:none;opacity:.96;transform:translateX(-50%);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,black 10%,black 82%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,black 10%,black 82%,transparent 100%);
+  filter:drop-shadow(0 0 4px rgba(177,143,219,.09));
 }
-@keyframes pvSignatureWaveDrift{
-  0%,100%{background-position:calc(50% - 20px) 8vh}
-  50%{background-position:calc(50% + 20px) 8vh}
-}
+html.pv-wave-playing .pv-beat-wave-overlay{display:block}
+html[data-theme="dark"] .pv-beat-wave-overlay{opacity:1;filter:brightness(1.06) drop-shadow(0 0 5px rgba(198,171,242,.13))}
 @media(prefers-reduced-motion:reduce){
-  html.pv-wave-playing body::after{animation:none!important;opacity:1!important;will-change:auto}
+  .pv-beat-wave-overlay{display:none!important}
+  html.pv-wave-playing body::after{opacity:1!important}
 }
