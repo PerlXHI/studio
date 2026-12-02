@@ -3182,7 +3182,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   current=0;
   if(!tracks.length){
    audio.pause();audio.removeAttribute("src");audio.load();
-   dock.dataset.empty="true";dock.dataset.coverEmpty="true";title.textContent="Your next audio release";artist.textContent="Cover art + MP3 preview slot";
+   dock.dataset.empty="true";dock.dataset.coverEmpty="true";title.textContent="Your next audio release";artist.textContent="Perivelle Studio · Original audio";
    cover.src="/assets/brand/perivelle-audio-cover.svg";play.disabled=true;previous.disabled=true;next.disabled=true;seek.disabled=true;empty.hidden=false;sync();return;
   }
   loadTrack(0,false);
@@ -3194,7 +3194,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  play.addEventListener("click",function(){if(!currentTrack())return;if(audio.paused)audio.play().catch(()=>{artist.textContent="Audio could not be played. Check the file URL.";});else audio.pause()});
  previous.addEventListener("click",function(){loadTrack(current-1,true)});
  next.addEventListener("click",function(){loadTrack(current+1,true)});
- audio.addEventListener("play",function(){sync();startReactiveWave()});
+ audio.addEventListener("play",function(){sync();if(!visualGain)setupVisualAnalyser();if(visualContext&&visualContext.state==="suspended")visualContext.resume().catch(function(){});applyVolume();startReactiveWave()});
  audio.addEventListener("pause",function(){sync();stopReactiveWave()});
  audio.addEventListener("timeupdate",sync);audio.addEventListener("loadedmetadata",sync);
  audio.addEventListener("ended",function(){stopReactiveWave();if(tracks.length>1&&!audio.loop)loadTrack(current+1,true);sync()});
