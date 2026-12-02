@@ -3187,7 +3187,20 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   empty.hidden=true;sync();
   if(autoplay)audio.play().catch(()=>{artist.textContent="Tap play to start audio";sync()});
  }
+ let autoCloseTimer=0;
  window.perivelleOpenAudioPlayer=function(){dock.dataset.autoOpened="true";dock.dataset.collapsed="false";dock.classList.add("is-open");compact.setAttribute("aria-expanded","true");compact.setAttribute("aria-label","Close audio player");return true};
+ window.perivelleScheduleAudioPlayerClose=function(){
+  const closeAfterPlayback=function(){
+   window.clearTimeout(autoCloseTimer);
+   autoCloseTimer=window.setTimeout(function(){
+    if(dock.dataset.autoOpened!=="true"||dock.dataset.collapsed==="true")return;
+    dock.dataset.autoOpened="false";dock.dataset.collapsed="true";dock.classList.remove("is-open");
+    compact.setAttribute("aria-expanded","false");compact.setAttribute("aria-label","Open audio player");
+   },3000);
+  };
+  if(!audio.paused&&!audio.ended)closeAfterPlayback();
+  else audio.addEventListener("playing",closeAfterPlayback,{once:true});
+ };
  window.perivellePlayAudio=function(){
   if(!currentTrack()){window.perivelleAudioAutoplayPending=true;return false}
   window.perivelleAudioAutoplayPending=false;
@@ -3936,6 +3949,7 @@ setLanguage("en");
    playWelcomeTone();
    if(typeof window.perivelleOpenAudioPlayer==="function")window.perivelleOpenAudioPlayer();
    window.perivelleAudioAutoplayPending=true;
+   if(typeof window.perivelleScheduleAudioPlayerClose==="function")window.perivelleScheduleAudioPlayerClose();
    if(typeof window.perivellePlayAudio==="function")window.perivellePlayAudio();
   }
   window.setTimeout(function(){gate.remove();document.documentElement.classList.add("pv-welcome-complete")},360);
