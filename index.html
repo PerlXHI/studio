@@ -3020,7 +3020,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  function syncVolumeUi(){
   if(volumeSlider)volumeSlider.value=String(volumeLevel);
   if(volumeValue)volumeValue.textContent=Math.round((isMuted?0:volumeLevel)*100)+"%";
-  if(volumeToggle){volumeToggle.setAttribute("aria-label",isMuted?"Unmute audio":"Mute audio");volumeToggle.setAttribute("aria-pressed",String(isMuted));volumeToggle.innerHTML=isMuted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>'}
+  if(volumeToggle){const effectivelyMuted=isMuted||volumeLevel===0;volumeToggle.setAttribute("aria-label",effectivelyMuted?"Unmute audio":"Mute audio");volumeToggle.setAttribute("aria-pressed",String(effectivelyMuted));volumeToggle.innerHTML=effectivelyMuted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>'}
  }
  function applyVolume(){
   const level=isMuted?0:volumeLevel;
@@ -3171,7 +3171,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   title.textContent=track.title;artist.textContent=track.artist||"Perivelle Studio";
   dock.dataset.coverEmpty=String(!track.cover);
   cover.src=track.cover||"/assets/brand/perivelle-audio-cover.svg";
-  cover.onerror=()=>{dock.dataset.coverEmpty="false";cover.src="/assets/brand/perivelle-audio-cover.svg"};
+  cover.onerror=()=>{cover.onerror=null;dock.dataset.coverEmpty="false";cover.src="/assets/brand/perivelle-audio-cover.svg"};
   dock.dataset.empty="false";play.disabled=false;previous.disabled=tracks.length<2;next.disabled=tracks.length<2;
   empty.hidden=true;sync();
   if(autoplay)audio.play().catch(()=>{artist.textContent="Tap play to start audio";sync()});
@@ -3188,7 +3188,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   loadTrack(0,false);
  };
  volumeSlider.addEventListener("input",function(){setVolume(volumeSlider.value)});
- volumeToggle.addEventListener("click",function(){setMuted(!isMuted)});
+ volumeToggle.addEventListener("click",function(){if(isMuted||volumeLevel===0){if(volumeLevel===0)volumeLevel=.72;setMuted(false)}else setMuted(true)});
  audio.addEventListener("volumechange",syncVolumeUi);
  compact.addEventListener("click",function(){const opened=dock.classList.toggle("is-open");compact.setAttribute("aria-expanded",String(opened))});
  play.addEventListener("click",function(){if(!currentTrack())return;if(audio.paused)audio.play().catch(()=>{artist.textContent="Audio could not be played. Check the file URL.";});else audio.pause()});
