@@ -2341,19 +2341,7 @@ html[data-theme="dark"] .pv-wave-card i{
 <link rel="stylesheet" href="premium-audio-atmosphere.css">
 </head>
 <body>
-<svg id="pvBeatWaveOverlay" class="pv-beat-wave-overlay" viewBox="0 0 1600 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="pvSpectrumLineGradient" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#A98CCB" stop-opacity=".18"/>
-      <stop offset=".22" stop-color="#C5A9E6" stop-opacity=".78"/>
-      <stop offset=".52" stop-color="#E8D9FA" stop-opacity=".96"/>
-      <stop offset=".78" stop-color="#C5A9E6" stop-opacity=".72"/>
-      <stop offset="1" stop-color="#A98CCB" stop-opacity=".18"/>
-    </linearGradient>
-  </defs>
-  <path id="pvSpectrumLineGlow" fill="none" stroke="url(#pvSpectrumLineGradient)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".16"/>
-  <path id="pvSpectrumLine" fill="none" stroke="url(#pvSpectrumLineGradient)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
-</svg>
+<canvas id="pvBeatWaveOverlay" class="pv-beat-wave-overlay" width="1600" height="520" aria-hidden="true"></canvas>
 
 <div class="pv-welcome-gate" id="pvWelcomeGate" role="dialog" aria-modal="true" aria-labelledby="pvWelcomeTitle">
   <div class="pv-welcome-card">
@@ -2971,35 +2959,53 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
    return true;
   }catch(error){visualAnalyser=null;return false}
  }
- const spectrumLine=document.getElementById("pvSpectrumLine");
- const spectrumLineGlow=document.getElementById("pvSpectrumLineGlow");
+ const spectrumCanvas=document.getElementById("pvBeatWaveOverlay");
+ const spectrumContext=spectrumCanvas?spectrumCanvas.getContext("2d"):null;
  const spectrumPointCount=96;
  const spectrumLevels=new Float32Array(spectrumPointCount);
- function buildSpectrumPath(){
-  const points=[];
+ function drawSpectrumLine(){
+  if(!spectrumCanvas||!spectrumContext)return;
+  const rect=spectrumCanvas.getBoundingClientRect();
+  const width=Math.max(1,rect.width),height=Math.max(1,rect.height);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const pixelWidth=Math.round(width*dpr),pixelHeight=Math.round(height*dpr);
+  if(spectrumCanvas.width!==pixelWidth||spectrumCanvas.height!==pixelHeight){
+   spectrumCanvas.width=pixelWidth;spectrumCanvas.height=pixelHeight;
+  }
+  const ctx=spectrumContext;
+  ctx.setTransform(pixelWidth/1600,0,0,pixelHeight/520,0,0);
+  ctx.clearRect(0,0,1600,520);
+  const gradient=ctx.createLinearGradient(0,0,1600,0);
+  gradient.addColorStop(0,"rgba(169,140,203,.18)");
+  gradient.addColorStop(.22,"rgba(197,169,230,.78)");
+  gradient.addColorStop(.52,"rgba(232,217,250,.96)");
+  gradient.addColorStop(.78,"rgba(197,169,230,.72)");
+  gradient.addColorStop(1,"rgba(169,140,203,.18)");
+  ctx.beginPath();
   for(let i=0;i<spectrumPointCount;i++){
    const x=18+(i/(spectrumPointCount-1))*1564;
    const y=260-spectrumLevels[i];
-   points.push([x,y]);
+   if(i===0)ctx.moveTo(x,y);
+   else{
+    const previousX=18+((i-1)/(spectrumPointCount-1))*1564;
+    const previousY=260-spectrumLevels[i-1];
+    const midX=(previousX+x)/2,midY=(previousY+y)/2;
+    ctx.quadraticCurveTo(previousX,previousY,midX,midY);
+    if(i===spectrumPointCount-1)ctx.lineTo(x,y);
+   }
   }
-  let d="M "+points[0][0].toFixed(1)+" "+points[0][1].toFixed(1);
-  for(let i=1;i<points.length-1;i++){
-   const midX=(points[i][0]+points[i+1][0])/2;
-   const midY=(points[i][1]+points[i+1][1])/2;
-   d+=" Q "+points[i][0].toFixed(1)+" "+points[i][1].toFixed(1)+" "+midX.toFixed(1)+" "+midY.toFixed(1);
-  }
-  const last=points[points.length-1];
-  d+=" T "+last[0].toFixed(1)+" "+last[1].toFixed(1);
-  return d;
+  ctx.strokeStyle=gradient;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.shadowColor="rgba(198,171,242,.32)";ctx.shadowBlur=10;
+  ctx.globalAlpha=.2;ctx.lineWidth=8;ctx.stroke();
+  ctx.shadowBlur=3;ctx.globalAlpha=.94;ctx.lineWidth=2;ctx.stroke();
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
  }
  function stopReactiveWave(){
   if(visualFrame){cancelAnimationFrame(visualFrame);visualFrame=0}
   document.documentElement.classList.remove("pv-wave-playing");
   document.documentElement.style.setProperty("--pv-wave-accent","0");
   spectrumLevels.fill(0);
-  const flatPath="M 18 260 Q 800 260 1582 260";
-  if(spectrumLine)spectrumLine.setAttribute("d",flatPath);
-  if(spectrumLineGlow)spectrumLineGlow.setAttribute("d",flatPath);
+  drawSpectrumLine();
  }
  function startReactiveWave(){
   if(reducedMotion)return;
@@ -3027,9 +3033,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
      if(i<16)bass+=raw;
     }
     bass/=16;
-    const path=buildSpectrumPath();
-    if(spectrumLine)spectrumLine.setAttribute("d",path);
-    if(spectrumLineGlow)spectrumLineGlow.setAttribute("d",path);
+    drawSpectrumLine();
    }
    const transient=Math.max(0,Math.min(1,(bass-previousBass-.012)*8));
    previousBass=previousBass*.76+bass*.24;
