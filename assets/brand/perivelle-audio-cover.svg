@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title desc">
+<title id="title">Perivelle Studio — Ethereal audio artwork</title>
+<desc id="desc">A luminous glass orb with flowing pearlescent ribbons in lavender, blush pink and icy blue.</desc>
+<defs>
+ <linearGradient id="bg" x1="60" y1="30" x2="740" y2="790" gradientUnits="userSpaceOnUse"><stop stop-color="#d9c9f5"/><stop offset=".48" stop-color="#b9b2eb"/><stop offset="1" stop-color="#edc9df"/></linearGradient>
+ <radialGradient id="haze" cx="0" cy="0" r="1" gradientTransform="matrix(560 420 -390 520 400 360)" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".42" stop-color="#f7dff1" stop-opacity=".18"/><stop offset="1" stop-color="#a18bd0" stop-opacity="0"/></radialGradient>
+ <radialGradient id="orb" cx="0" cy="0" r="1" gradientTransform="matrix(170 205 -180 150 340 300)" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".94"/><stop offset=".27" stop-color="#f9eaff" stop-opacity=".55"/><stop offset=".65" stop-color="#c4b7f0" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></radialGradient>
+ <linearGradient id="ribbon" x1="60" y1="410" x2="770" y2="530" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".05"/><stop offset=".24" stop-color="#fff" stop-opacity=".7"/><stop offset=".52" stop-color="#f5d8f0" stop-opacity=".48"/><stop offset=".78" stop-color="#d8efff" stop-opacity=".64"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+ <linearGradient id="ring" x1="200" y1="190" x2="610" y2="580" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".92"/><stop offset=".48" stop-color="#f7d9f2" stop-opacity=".24"/><stop offset="1" stop-color="#d8edff" stop-opacity=".8"/></linearGradient>
+ <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+ <clipPath id="clip"><rect width="800" height="800" rx="52"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+ <rect width="800" height="800" fill="url(#bg)"/><rect width="800" height="800" fill="url(#haze)"/>
+ <ellipse cx="170" cy="180" rx="190" ry="150" fill="#fff" opacity=".18" filter="url(#blur)"/>
+ <ellipse cx="660" cy="660" rx="210" ry="150" fill="#f9d7e9" opacity=".42" filter="url(#blur)"/>
+ <g fill="none" stroke="url(#ring)">
+  <ellipse cx="400" cy="390" rx="260" ry="150" transform="rotate(-29 400 390)" stroke-width="1.7"/>
+  <ellipse cx="400" cy="390" rx="218" ry="112" transform="rotate(31 400 390)" stroke-width="1.1" opacity=".7"/>
+  <path d="M96 492C210 370 270 310 398 307c138-3 226 87 312 10" stroke-width="1.4" opacity=".72"/>
+ </g>
+ <circle cx="390" cy="365" r="142" fill="url(#orb)" stroke="#fff" stroke-opacity=".72" stroke-width="2"/>
+ <circle cx="390" cy="365" r="128" fill="none" stroke="#fff" stroke-opacity=".28"/>
+ <ellipse cx="348" cy="310" rx="68" ry="31" transform="rotate(-36 348 310)" fill="#fff" opacity=".35" filter="url(#soft)"/>
+ <path d="M-40 485C110 360 192 386 292 467c95 77 177 85 272 3 91-79 156-96 282-13" fill="none" stroke="url(#ribbon)" stroke-width="72" stroke-linecap="round" opacity=".62" filter="url(#soft)"/>
+ <path d="M-40 485C110 360 192 386 292 467c95 77 177 85 272 3 91-79 156-96 282-13" fill="none" stroke="url(#ribbon)" stroke-width="24" stroke-linecap="round" opacity=".9"/>
+ <path d="M-30 620C105 535 190 550 288 620c94 67 173 74 268 10 91-61 165-80 284-18" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2"/>
+ <path d="M70 220C210 140 300 150 400 214c95 60 176 56 310-20" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.4"/>
+ <g fill="#fff">
+  <circle cx="176" cy="284" r="2.5" opacity=".9"/><circle cx="602" cy="246" r="2" opacity=".8"/><circle cx="650" cy="520" r="2.6" opacity=".82"/><circle cx="220" cy="610" r="1.8" opacity=".7"/><circle cx="520" cy="150" r="1.7" opacity=".7"/>
+ </g>
+ <g stroke="#fff" stroke-linecap="round" opacity=".76"><path d="M176 274v20M166 284h20M602 237v18M593 246h18M650 510v20M640 520h20" stroke-width="1.2"/></g>
+ <path d="M0 0h800v800H0z" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+</g></svg>
