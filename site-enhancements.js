@@ -225,4 +225,66 @@
     menu.hidden=false;
     trigger.setAttribute("aria-expanded","true");
   });
+
+  /* 11. Categorized futuristic UI click sounds.
+        Respect the visitor's explicit welcome-gate audio preference. */
+  (function(){
+    var root=document.documentElement,AudioCtor=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtor)return;
+    var context=null,lastAt=0;
+    var profiles={
+      theme:{notes:[740,988],wave:"sine",length:.105,peak:.026,step:.045},
+      navigation:{notes:[520,780],wave:"triangle",length:.075,peak:.022,step:.025},
+      primary:{notes:[440,660],wave:"square",length:.085,peak:.025,step:.035},
+      card:{notes:[620,930],wave:"triangle",length:.09,peak:.021,step:.028},
+      accordion:{notes:[660,440],wave:"sine",length:.08,peak:.019,step:.03},
+      player:{notes:[880,1175],wave:"square",length:.07,peak:.022,step:.025},
+      contact:{notes:[590,880,740],wave:"sine",length:.12,peak:.021,step:.035},
+      filter:{notes:[700],wave:"triangle",length:.055,peak:.018,step:0},
+      utility:{notes:[560,700],wave:"sine",length:.065,peak:.018,step:.022}
+    };
+    function kindFor(el){
+      if(el.closest("#themeToggle"))return "theme";
+      if(el.closest("#pvMenuToggle"))return "utility";
+      if(el.closest("#contactTrigger,.contact-option,[data-open-contact]"))return "contact";
+      if(el.closest("#pvAudioPlay,#pvAudioPrevious,#pvAudioNext,#pvAudioCompact"))return "player";
+      if(el.closest("[data-page-link],.navlink,.pv-nav-cta"))return "navigation";
+      if(el.closest("[data-portfolio-filter],.portfolio-filter-links a,[data-filter-value]"))return "filter";
+      if(el.closest("summary,.faq details summary,.accordion-trigger"))return "accordion";
+      if(el.closest(".pv-work-card,.portfolio-card,.portfolio-preview,.featured-portfolio-card,.service-card,.team-card,.pv-team-avatar"))return "card";
+      if(el.matches(".btn,.pv-button,.service-request,[type=submit]")||el.closest(".btn,.pv-button,.service-request,[type=submit]"))return "primary";
+      return "utility";
+    }
+    function play(profile){
+      try{
+        context=context||new AudioCtor();
+        var start=function(){
+          var now=context.currentTime;
+          profile.notes.forEach(function(freq,index){
+            var osc=context.createOscillator(),gain=context.createGain(),at=now+index*profile.step;
+            osc.type=profile.wave;osc.frequency.setValueAtTime(freq,at);
+            if(profile.wave==="square"){
+              var filter=context.createBiquadFilter();filter.type="lowpass";filter.frequency.setValueAtTime(2600,at);
+              osc.connect(filter);filter.connect(gain);
+            }else osc.connect(gain);
+            gain.gain.setValueAtTime(.0001,at);
+            gain.gain.exponentialRampToValueAtTime(profile.peak,at+.009);
+            gain.gain.exponentialRampToValueAtTime(.0001,at+profile.length);
+            gain.connect(context.destination);osc.start(at);osc.stop(at+profile.length+.012);
+          });
+        };
+        if(context.state==="suspended")context.resume().then(start).catch(function(){});
+        else start();
+      }catch(error){}
+    }
+    document.addEventListener("click",function(event){
+      if(!event.isTrusted||root.dataset.audio!=="on")return;
+      var target=event.target;if(!target||!target.closest)return;
+      var el=target.closest("a,button,[role=button],summary,input[type=button],input[type=submit]");
+      if(!el||el.disabled||el.getAttribute("aria-disabled")==="true"||el.closest("[data-welcome-audio]"))return;
+      var now=Date.now();if(now-lastAt<34)return;lastAt=now;
+      play(profiles[kindFor(el)]||profiles.utility);
+    },true);
+  })();
+
 })();

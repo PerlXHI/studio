@@ -3700,10 +3700,7 @@ setLanguage("en");
  gate.querySelectorAll("[data-welcome-audio]").forEach(function(button){
   button.addEventListener("click",function(){finish(button.dataset.welcomeAudio)});
  });
- document.addEventListener("click",function(event){
-  if(document.documentElement.dataset.audio!=="on")return;
-  if(event.target.closest("a,button,[role=button]"))playWelcomeTone();
- },true);
+  /* Categorized futuristic click feedback is handled by site-enhancements.js. */
 })();
 </script>
 <script src="site-enhancements.js" defer></script>
