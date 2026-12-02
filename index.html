@@ -3187,6 +3187,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   empty.hidden=true;sync();
   if(autoplay)audio.play().catch(()=>{artist.textContent="Tap play to start audio";sync()});
  }
+ window.perivelleOpenAudioPlayer=function(){dock.dataset.collapsed="false";dock.classList.add("is-open");compact.setAttribute("aria-expanded","true");compact.setAttribute("aria-label","Close audio player");return true};
  window.perivellePlayAudio=function(){
   if(!currentTrack()){window.perivelleAudioAutoplayPending=true;return false}
   window.perivelleAudioAutoplayPending=false;
@@ -3933,6 +3934,7 @@ setLanguage("en");
   gate.classList.add("is-leaving");
   if(mode==="on"){
    playWelcomeTone();
+   if(typeof window.perivelleOpenAudioPlayer==="function")window.perivelleOpenAudioPlayer();
    window.perivelleAudioAutoplayPending=true;
    if(typeof window.perivellePlayAudio==="function")window.perivellePlayAudio();
   }
