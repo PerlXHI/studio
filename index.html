@@ -2961,23 +2961,27 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   if(visualFrame){cancelAnimationFrame(visualFrame);visualFrame=0}
   document.documentElement.style.setProperty("--pv-wave-energy","0");
   document.documentElement.style.setProperty("--pv-wave-beat","0");
+  document.documentElement.style.setProperty("--pv-wave-drift","0");
+  document.documentElement.style.setProperty("--pv-wave-accent","0");
  }
  function startReactiveWave(){
   if(reducedMotion||!setupVisualAnalyser())return;
   if(visualContext.state==="suspended")visualContext.resume().catch(function(){});
   if(visualFrame)return;
-  const wave=new Uint8Array(visualAnalyser.fftSize),freq=new Uint8Array(visualAnalyser.frequencyBinCount);
-  let previousBass=0;
-  function draw(){
+  const freq=new Uint8Array(visualAnalyser.frequencyBinCount);
+  let previousBass=0,smoothedBass=0,smoothedBeat=0,phase=0,lastFrame=0;
+  function draw(timestamp){
    if(audio.paused||audio.ended){stopReactiveWave();return}
-   visualAnalyser.getByteTimeDomainData(wave);visualAnalyser.getByteFrequencyData(freq);
-   let sum=0;for(let i=0;i<wave.length;i++){const v=(wave[i]-128)/128;sum+=v*v}
-   const rms=Math.sqrt(sum/wave.length);
-   let bass=0;for(let i=0;i<Math.min(12,freq.length);i++)bass+=freq[i];bass/=Math.min(12,freq.length)*255;
-   const beat=Math.max(0,Math.min(1,(bass-previousBass-.018)*8));previousBass=previousBass*.72+bass*.28;
-   const energy=Math.max(0,Math.min(1,rms*3.8));
-   document.documentElement.style.setProperty("--pv-wave-energy",energy.toFixed(3));
-   document.documentElement.style.setProperty("--pv-wave-beat",beat.toFixed(3));
+   const delta=lastFrame?Math.min((timestamp-lastFrame)/1000,.05):.016;lastFrame=timestamp;
+   visualAnalyser.getByteFrequencyData(freq);
+   let bass=0;for(let i=0;i<Math.min(14,freq.length);i++)bass+=freq[i];bass/=Math.min(14,freq.length)*255;
+   smoothedBass+=(bass-smoothedBass)*(1-Math.exp(-delta*5.5));
+   const transient=Math.max(0,Math.min(1,(bass-previousBass-.025)*5.5));previousBass=previousBass*.82+bass*.18;
+   smoothedBeat+=(transient-smoothedBeat)*(1-Math.exp(-delta*(transient>smoothedBeat?18:5)));
+   phase+=delta*(.42+smoothedBass*.24);
+   const drift=Math.sin(phase)*2.8+Math.sin(phase*.47)*.9;
+   document.documentElement.style.setProperty("--pv-wave-drift",drift.toFixed(2));
+   document.documentElement.style.setProperty("--pv-wave-accent",Math.min(1,smoothedBeat).toFixed(3));
    visualFrame=requestAnimationFrame(draw);
   }
   visualFrame=requestAnimationFrame(draw);
