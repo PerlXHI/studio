@@ -1387,7 +1387,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pv-audio-copy span{max-width:176px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#846f8e;font-size:.65rem}
 .pv-audio-controls{display:flex;align-items:center;gap:6px;min-width:0}
 .pv-audio-controls button{width:24px;height:24px;display:grid;place-items:center;flex:0 0 24px;padding:0;border:0;border-radius:50%;background:transparent;color:#77538e;font-size:1.15rem;cursor:pointer}
-.pv-audio-controls .pv-audio-play{width:28px;height:28px;flex-basis:28px;background:linear-gradient(135deg,#ff5093,#d65ab5);color:white;font-size:.67rem}
+.pv-audio-controls .pv-audio-play{width:28px;height:28px;flex-basis:28px;padding:0;display:grid;place-items:center;align-content:center;justify-content:center;line-height:0;background:linear-gradient(135deg,#ff5093,#d65ab5);color:white}
+.pv-audio-play svg{display:block;width:13px;height:13px;overflow:visible;fill:currentColor}
+.pv-audio-play[data-playing="true"] svg{width:12px;height:12px}
 .pv-audio-controls button:disabled{opacity:.36;cursor:not-allowed}
 .pv-audio-time{margin-left:auto;color:#887a91;font-size:.59rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pv-audio-seek{width:100%;height:4px;min-height:4px;padding:0;margin:0;appearance:none;border:0;border-radius:10px;background:linear-gradient(90deg,#ff579b,#b07be3);cursor:pointer}
@@ -2785,7 +2787,7 @@ html[data-theme="dark"] .pv-audio-empty{color:#c0b1cf}
   </div>
   <div class="pv-audio-controls">
    <button type="button" id="pvAudioPrevious" aria-label="Previous track" disabled>‹</button>
-   <button type="button" class="pv-audio-play" id="pvAudioPlay" aria-label="Play audio" disabled>▶</button>
+   <button type="button" class="pv-audio-play" id="pvAudioPlay" aria-label="Play audio" data-playing="false" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.1 2.65a.8.8 0 0 1 1.22-.68l8.02 5.35a.82.82 0 0 1 0 1.36l-8.02 5.35a.8.8 0 0 1-1.22-.68V2.65Z"/></svg></button>
    <button type="button" id="pvAudioNext" aria-label="Next track" disabled>›</button>
    <span class="pv-audio-time" id="pvAudioTime">0:00 / 0:00</span>
   </div>
@@ -3171,7 +3173,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  function sync(){
   const active=!!currentTrack(),playing=active&&!audio.paused&&!audio.ended;
   dock.classList.toggle("is-playing",playing);
-  play.textContent=playing?"Ⅱ":"▶";play.setAttribute("aria-label",playing?"Pause audio":"Play audio");
+  play.dataset.playing=String(playing);play.innerHTML=playing?'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.1" y="2.4" width="3.5" height="11.2" rx="1"/><rect x="9.4" y="2.4" width="3.5" height="11.2" rx="1"/></svg>':'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.1 2.65a.8.8 0 0 1 1.22-.68l8.02 5.35a.82.82 0 0 1 0 1.36l-8.02 5.35a.8.8 0 0 1-1.22-.68V2.65Z"/></svg>';play.setAttribute("aria-label",playing?"Pause audio":"Play audio");
   compact.setAttribute("aria-label",active?"Open audio player":"Open audio player — no track added yet");
   time.textContent=formatTime(audio.currentTime)+" / "+formatTime(audio.duration);
   seek.value=Number.isFinite(audio.duration)&&audio.duration>0?String(audio.currentTime/audio.duration*100):"0";
