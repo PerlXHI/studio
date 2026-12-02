@@ -414,7 +414,7 @@ input::placeholder,textarea::placeholder{color:#9b90aa!important}
  <label class="audio-enabled"><input id="audioPlayerEnabled" type="checkbox" checked> Show the audio player on the public website</label>
  <div id="audioTrackRows"></div>
  <div class="save-row audio-actions"><button type="button" class="btn alt" id="addAudioTrack">+ Add track</button><button type="button" class="btn" id="saveAudioPlayer">Save audio player</button></div>
- <p class="hint">Up to 12 tracks. Supported formats: MP3, WAV, OGG, and M4A · Maximum 50 MB per file. Track title and uploaded audio are required; artist and cover image are optional. Existing external audio URLs will continue to work.</p>
+ <p class="hint">Up to 12 tracks. Supported formats: MP3, WAV, OGG, and M4A · Maximum 50 MB per file. On upload, each track is analysed and given its own playback gain to bring average loudness closer to a shared -18 dBFS RMS target, with a -1 dBFS peak ceiling. This is an RMS-based estimate, not certified LUFS mastering. Existing external audio URLs without analysis keep their original gain.</p>
  </section>
  <section id="analyticsPanel" class="panel hidden"><h2>Studio analytics</h2><p>Overview based on commission requests stored in the studio database. Revenue is not estimated because quoted prices may use different currencies.</p><div id="analyticsContent"></div></section>
 <section id="commissionStatusPanel" class="panel hidden"><h2>Public commission status</h2><p>Control the commission availability shown on the public Home page.</p><div class="settings-grid"><div><label for="commissionAvailability">Availability</label><select id="commissionAvailability"><option>Open</option><option>Limited slots</option><option>Waitlist</option><option>Closed</option></select></div><div><label for="commissionBatch">Current batch</label><input id="commissionBatch" maxlength="60" placeholder="e.g. November batch"></div><div><label for="commissionSlots">Available slots / note</label><input id="commissionSlots" maxlength="80" placeholder="e.g. 2 slots available"></div></div><div class="save-row"><button class="btn" id="saveCommissionStatus">Save commission status</button></div></section>
@@ -712,13 +712,30 @@ function readAudioTracks(){
   artist:row.querySelector("[data-audio-artist]").value.trim(),
   src:row.querySelector("[data-audio-src]").value.trim(),
   cover:row.querySelector("[data-audio-cover]").value.trim(),
+  normalizationGain:Number(row.querySelector("[data-audio-gain]")?.value)||1,
   loop:row.querySelector("[data-audio-loop]").checked
  })).filter(track=>track.title||track.artist||track.src||track.cover);
 }
 function renderAudioTracks(){
  const saved=settings.audio_player||{};$("#audioPlayerEnabled").checked=saved.enabled!==false;
  const tracks=Array.isArray(saved.tracks)?saved.tracks:[];
- $("#audioTrackRows").innerHTML=tracks.length?tracks.map((track,index)=>'<article class="audio-track-row" data-audio-row><div class="audio-track-head"><strong>Track '+(index+1)+'</strong><button class="btn alt audio-remove" type="button" data-remove-audio-track="'+index+'">Remove</button></div><div class="settings-grid"><div><label>Track title</label><input data-audio-title value="'+esc(track.title||"")+'" maxlength="80" placeholder="e.g. Twilight Frequency"></div><div><label>Artist / credit</label><input data-audio-artist value="'+esc(track.artist||"")+'" maxlength="80" placeholder="Perivelle Studio"></div><div class="wide"><label>Audio file *</label><label class="audio-player-dropzone" data-audio-dropzone><input data-audio-file type="file" accept=".mp3,.wav,.ogg,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a"><span class="audio-player-drop-icon">♫</span><span class="audio-player-drop-copy"><strong data-audio-file-name>'+(track.src?'Audio file already attached':'Drop an audio file here')+'</strong><small data-audio-upload-status>'+(track.src?'You can replace it by dropping another file or browsing.':'MP3, WAV, OGG, or M4A · Up to 50 MB')+'</small></span><span class="audio-player-browse">Browse files</span></label><input data-audio-src type="hidden" value="'+esc(track.src||"")+'"><div class="audio-player-progress" data-audio-progress><span data-audio-progress-bar></span></div></div><div class="wide"><label>Cover image URL (optional)</label><input data-audio-cover value="'+esc(track.cover||"")+'" type="url" placeholder="https://cdn.example.com/images/cover.webp"></div><div class="wide" data-audio-preview-wrap>'+(track.src?'<audio class="audio-player-preview" controls preload="none" src="'+esc(track.src)+'"></audio>':'')+'</div></div><label class="audio-loop"><input data-audio-loop type="checkbox" '+(track.loop!==false?"checked":"")+'> Loop this track</label></article>').join(""):'<div class="empty audio-empty">No tracks added yet. Add your first audio track to populate the website player.</div>';
+ $("#audioTrackRows").innerHTML=tracks.length?tracks.map((track,index)=>'<article class="audio-track-row" data-audio-row><div class="audio-track-head"><strong>Track '+(index+1)+'</strong><button class="btn alt audio-remove" type="button" data-remove-audio-track="'+index+'">Remove</button></div><div class="settings-grid"><div><label>Track title</label><input data-audio-title value="'+esc(track.title||"")+'" maxlength="80" placeholder="e.g. Twilight Frequency"></div><div><label>Artist / credit</label><input data-audio-artist value="'+esc(track.artist||"")+'" maxlength="80" placeholder="Perivelle Studio"></div><div class="wide"><label>Audio file *</label><label class="audio-player-dropzone" data-audio-dropzone><input data-audio-file type="file" accept=".mp3,.wav,.ogg,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a"><span class="audio-player-drop-icon">♫</span><span class="audio-player-drop-copy"><strong data-audio-file-name>'+(track.src?'Audio file already attached':'Drop an audio file here')+'</strong><small data-audio-upload-status>'+(track.src?'You can replace it by dropping another file or browsing.':'MP3, WAV, OGG, or M4A · Up to 50 MB')+'</small></span><span class="audio-player-browse">Browse files</span></label><input data-audio-src type="hidden" value="'+esc(track.src||"")+'"><input data-audio-gain type="hidden" value="'+esc(Number.isFinite(Number(track.normalizationGain))?track.normalizationGain:1)+'"><div class="audio-player-progress" data-audio-progress><span data-audio-progress-bar></span></div></div><div class="wide"><label>Cover image URL (optional)</label><input data-audio-cover value="'+esc(track.cover||"")+'" type="url" placeholder="https://cdn.example.com/images/cover.webp"></div><div class="wide" data-audio-preview-wrap>'+(track.src?'<audio class="audio-player-preview" controls preload="none" src="'+esc(track.src)+'"></audio>':'')+'</div></div><label class="audio-loop"><input data-audio-loop type="checkbox" '+(track.loop!==false?"checked":"")+'> Loop this track</label></article>').join(""):'<div class="empty audio-empty">No tracks added yet. Add your first audio track to populate the website player.</div>';
+}
+async function estimateTrackGain(file){
+ const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return 1;
+ const context=new AudioCtor();
+ try{
+  const decoded=await context.decodeAudioData(await file.arrayBuffer());
+  let sumSquares=0,sampleCount=0,peak=0;
+  for(let channel=0;channel<decoded.numberOfChannels;channel++){
+   const data=decoded.getChannelData(channel);let mean=0;
+   for(let n=0;n<data.length;n++)mean+=data[n];mean/=Math.max(1,data.length);
+   for(let n=0;n<data.length;n++){const sample=data[n]-mean;sumSquares+=sample*sample;sampleCount++;peak=Math.max(peak,Math.abs(sample))}
+  }
+  const rms=Math.sqrt(sumSquares/Math.max(1,sampleCount));
+  if(!Number.isFinite(rms)||rms<.00001||peak<.00001)return 1;
+  return Math.max(.25,Math.min(2.5,Math.pow(10,-18/20)/rms,Math.pow(10,-1/20)/peak));
+ }finally{await context.close().catch(()=>{})}
 }
 function putAudioPlayerFile(uploadUrl,file,onProgress){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open("PUT",uploadUrl,true);xhr.setRequestHeader("Content-Type",file.type);xhr.upload.addEventListener("progress",event=>{if(event.lengthComputable)onProgress(Math.round(event.loaded/event.total*100))});xhr.addEventListener("load",()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error("Storage upload failed ("+xhr.status+"). Please try again.")));xhr.addEventListener("error",()=>reject(new Error("Network error while uploading. Check your connection and try again.")));xhr.addEventListener("abort",()=>reject(new Error("Upload cancelled.")));xhr.send(file)})}
 async function uploadAudioPlayerFile(row,file){
@@ -728,8 +745,10 @@ async function uploadAudioPlayerFile(row,file){
  if(!file.size||file.size>50*1024*1024){row.querySelector("[data-audio-upload-status]").textContent="File must be between 1 byte and 50 MB.";return}
  if(row.dataset.uploading==="true")return;
  row.dataset.uploading="true";const drop=row.querySelector("[data-audio-dropzone]"),status=row.querySelector("[data-audio-upload-status]"),bar=row.querySelector("[data-audio-progress-bar]"),progress=row.querySelector("[data-audio-progress]");
- drop.classList.add("is-uploading");progress.classList.add("is-visible");bar.style.width="0%";status.textContent="Preparing secure upload…";
+ drop.classList.add("is-uploading");progress.classList.add("is-visible");bar.style.width="0%";status.textContent="Analysing loudness…";
  try{
+  const normalizationGain=await estimateTrackGain(file);
+  const gainField=row.querySelector("[data-audio-gain]");if(gainField)gainField.value=String(normalizationGain);
   const signed=await api("/api/admin-upload",{method:"POST",body:JSON.stringify({assetType:"audio-player",fileName:file.name,fileSize:file.size,mimeType:file.type})});
   if(!signed.uploadUrl||!signed.publicUrl)throw new Error("The upload server returned an incomplete response.");
   status.textContent="Uploading "+file.name+" · 0%";
