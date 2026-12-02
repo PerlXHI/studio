@@ -2393,6 +2393,18 @@ html[data-theme="dark"] .pv-audio-empty{color:#c0b1cf}
 @media(max-width:560px) and (hover:hover){.pv-audio-dock:hover .pv-audio-panel,.pv-audio-dock:focus-within .pv-audio-panel{width:min(292px,calc(100vw - 92px));height:150px}}
 @media(max-width:360px){.pv-audio-panel{padding-left:11px!important}.pv-audio-dock.is-open .pv-audio-panel,.pv-audio-dock.is-playing .pv-audio-panel{padding-left:11px!important}.pv-audio-volume input{width:72px}}
 @media(prefers-reduced-motion:reduce){.pv-audio-compact-art,.pv-audio-controls button{transition:none!important}}
+
+/* Keep the original animated waveform logo on the floating toggle. The album artwork stays inside the expanded player only. */
+.pv-audio-compact-art,.pv-audio-compact-ring{display:none!important}
+.pv-audio-compact .pv-audio-bars{display:flex}
+/* Explicit collapsed state wins over playback and hover styles: audio continues, panel gets out of the way. */
+.pv-audio-dock[data-collapsed="true"] .pv-audio-panel,
+.pv-audio-dock[data-collapsed="true"].is-playing .pv-audio-panel,
+.pv-audio-dock[data-collapsed="true"]:hover .pv-audio-panel,
+.pv-audio-dock[data-collapsed="true"]:focus-within .pv-audio-panel{width:0!important;height:0!important;min-width:0!important;min-height:0!important;max-width:0!important;max-height:0!important;opacity:0!important;overflow:hidden!important;pointer-events:none!important;transform:translateY(5px)!important;padding:0!important;border:0!important;box-shadow:none!important}
+.pv-audio-dock[data-collapsed="false"] .pv-audio-panel{width:326px;height:150px;opacity:1;pointer-events:auto;transform:translateY(0);padding:13px 62px 12px 14px}
+@media(max-width:560px){.pv-audio-dock[data-collapsed="false"] .pv-audio-panel{width:min(292px,calc(100vw - 92px));height:150px}}
+@media(max-width:360px){.pv-audio-dock[data-collapsed="false"] .pv-audio-panel{padding-left:11px!important}}
 </style>
 <link rel="stylesheet" href="site-polish.css">
 <link rel="stylesheet" href="phase-5-polish.css">
@@ -2765,7 +2777,7 @@ html[data-theme="dark"] .pv-audio-empty{color:#c0b1cf}
  </nav>
 </div>
 
-<div class="pv-audio-dock" id="pvAudioDock" data-empty="true" data-cover-empty="false" aria-label="Perivelle audio player">
+<div class="pv-audio-dock" id="pvAudioDock" data-empty="true" data-cover-empty="false" data-collapsed="true" aria-label="Perivelle audio player">
  <div class="pv-audio-panel" aria-live="polite">
   <div class="pv-audio-track">
    <img id="pvAudioCover" src="/assets/brand/perivelle-audio-cover.svg" alt="" width="42" height="42">
@@ -2788,8 +2800,7 @@ html[data-theme="dark"] .pv-audio-empty{color:#c0b1cf}
   <p class="pv-audio-empty" id="pvAudioEmpty">AUDIO SLOT · Add a track in Admin → Audio Player</p>
  </div>
  <button class="pv-audio-compact" id="pvAudioCompact" type="button" aria-label="Open audio player" aria-expanded="false">
-  <img class="pv-audio-compact-art" src="/assets/brand/perivelle-audio-cover.svg" alt="">
-  <span class="pv-audio-compact-ring" aria-hidden="true"></span>
+  <span class="pv-audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
  </button>
  <audio id="pvAudioElement" preload="none"></audio>
 </div>
@@ -3190,7 +3201,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  volumeSlider.addEventListener("input",function(){setVolume(volumeSlider.value)});
  volumeToggle.addEventListener("click",function(){if(isMuted||volumeLevel===0){if(volumeLevel===0)volumeLevel=.72;setMuted(false)}else setMuted(true)});
  audio.addEventListener("volumechange",syncVolumeUi);
- compact.addEventListener("click",function(){const opened=dock.classList.toggle("is-open");compact.setAttribute("aria-expanded",String(opened))});
+ compact.addEventListener("click",function(){const opened=dock.dataset.collapsed==="true";dock.dataset.collapsed=String(!opened);dock.classList.toggle("is-open",opened);compact.setAttribute("aria-expanded",String(opened));compact.setAttribute("aria-label",opened?"Close audio player":"Open audio player")});
  play.addEventListener("click",function(){if(!currentTrack())return;if(audio.paused)audio.play().catch(()=>{artist.textContent="Audio could not be played. Check the file URL.";});else audio.pause()});
  previous.addEventListener("click",function(){loadTrack(current-1,true)});
  next.addEventListener("click",function(){loadTrack(current+1,true)});
