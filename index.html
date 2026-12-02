@@ -3187,6 +3187,20 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   empty.hidden=true;sync();
   if(autoplay)audio.play().catch(()=>{artist.textContent="Tap play to start audio";sync()});
  }
+ let autoCloseTimer=0;
+ window.perivelleOpenAudioPlayer=function(){dock.dataset.autoOpened="true";dock.dataset.collapsed="false";dock.classList.add("is-open");compact.setAttribute("aria-expanded","true");compact.setAttribute("aria-label","Close audio player");return true};
+ window.perivelleScheduleAudioPlayerClose=function(){
+  const closeAfterPlayback=function(){
+   window.clearTimeout(autoCloseTimer);
+   autoCloseTimer=window.setTimeout(function(){
+    if(dock.dataset.autoOpened!=="true"||dock.dataset.collapsed==="true")return;
+    dock.dataset.autoOpened="false";dock.dataset.collapsed="true";dock.classList.remove("is-open");
+    compact.setAttribute("aria-expanded","false");compact.setAttribute("aria-label","Open audio player");
+   },3000);
+  };
+  if(!audio.paused&&!audio.ended)closeAfterPlayback();
+  else audio.addEventListener("playing",closeAfterPlayback,{once:true});
+ };
  window.perivellePlayAudio=function(){
   if(!currentTrack()){window.perivelleAudioAutoplayPending=true;return false}
   window.perivelleAudioAutoplayPending=false;
@@ -3210,7 +3224,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  volumeSlider.addEventListener("input",function(){setVolume(volumeSlider.value)});
  volumeToggle.addEventListener("click",function(){if(isMuted||volumeLevel===0){if(volumeLevel===0)volumeLevel=.72;setMuted(false)}else setMuted(true)});
  audio.addEventListener("volumechange",syncVolumeUi);
- compact.addEventListener("click",function(){const opened=dock.dataset.collapsed==="true";dock.dataset.collapsed=String(!opened);dock.classList.toggle("is-open",opened);compact.setAttribute("aria-expanded",String(opened));compact.setAttribute("aria-label",opened?"Close audio player":"Open audio player")});
+ compact.addEventListener("click",function(){const opened=dock.dataset.collapsed==="true";dock.dataset.autoOpened="false";dock.dataset.collapsed=String(!opened);dock.classList.toggle("is-open",opened);compact.setAttribute("aria-expanded",String(opened));compact.setAttribute("aria-label",opened?"Close audio player":"Open audio player")});
  play.addEventListener("click",function(){if(!currentTrack())return;if(audio.paused)audio.play().catch(()=>{artist.textContent="Audio could not be played. Check the file URL.";});else audio.pause()});
  previous.addEventListener("click",function(){loadTrack(current-1,true)});
  next.addEventListener("click",function(){loadTrack(current+1,true)});
@@ -3226,7 +3240,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  });
  seek.addEventListener("input",function(){if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=audio.duration*(Number(seek.value)/100)});
  /* Audio dock hover (2026-11-30): hover open/close only on devices with a real hover capability. On touch the panel opens/closes only via the toggle button (.is-open) — otherwise the tap fires mouseenter then click, and the sticky touch :hover keeps the panel stuck open. */
- if(window.matchMedia("(hover: hover)").matches){dock.addEventListener("mouseenter",()=>{dock.classList.add("is-open");compact.setAttribute("aria-expanded","true")});dock.addEventListener("mouseleave",()=>{if(!dock.classList.contains("is-playing")){dock.classList.remove("is-open");compact.setAttribute("aria-expanded","false")}})}
+ if(window.matchMedia("(hover: hover)").matches){dock.addEventListener("mouseenter",()=>{dock.classList.add("is-open");compact.setAttribute("aria-expanded","true")});dock.addEventListener("mouseleave",()=>{if(!dock.classList.contains("is-playing")&&dock.dataset.autoOpened!=="true"){dock.classList.remove("is-open");compact.setAttribute("aria-expanded","false")}})}
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&dock.classList.contains("is-open")){dock.classList.remove("is-open");compact.setAttribute("aria-expanded","false")}});
 })();
 
@@ -3933,7 +3947,9 @@ setLanguage("en");
   gate.classList.add("is-leaving");
   if(mode==="on"){
    playWelcomeTone();
+   if(typeof window.perivelleOpenAudioPlayer==="function")window.perivelleOpenAudioPlayer();
    window.perivelleAudioAutoplayPending=true;
+   if(typeof window.perivelleScheduleAudioPlayerClose==="function")window.perivelleScheduleAudioPlayerClose();
    if(typeof window.perivellePlayAudio==="function")window.perivellePlayAudio();
   }
   window.setTimeout(function(){gate.remove();document.documentElement.classList.add("pv-welcome-complete")},360);
