@@ -1,0 +1,138 @@
+/* Perivelle Studio — Premium Audio Atmosphere
+   Subtle, studio-led visual identity. Additive styling only:
+   no page structure, CMS, forms, portfolio, audio, or navigation logic is changed. */
+
+:root{
+  --pv-atmosphere-light:#f8f5fc;
+  --pv-atmosphere-dark:#15121e;
+  --pv-wave-light:rgba(111,83,153,.105);
+  --pv-wave-dark:rgba(198,171,242,.105);
+  --pv-glow-light:rgba(183,151,220,.16);
+  --pv-glow-dark:rgba(137,105,190,.13);
+}
+
+/* The page itself stays calm; the sound signature lives behind the content. */
+html{
+  background:var(--pv-atmosphere-light);
+}
+html[data-theme="dark"]{
+  background:var(--pv-atmosphere-dark);
+}
+body{
+  position:relative;
+  isolation:isolate;
+  background:transparent!important;
+}
+body::before{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 14% 8%,var(--pv-glow-light),transparent 34%),
+    radial-gradient(ellipse at 88% 34%,rgba(222,190,220,.11),transparent 31%),
+    linear-gradient(180deg,#fbf9fd 0%,#f7f3fb 52%,#f9f7fc 100%);
+}
+html[data-theme="dark"] body::before{
+  background:
+    radial-gradient(ellipse at 13% 7%,var(--pv-glow-dark),transparent 34%),
+    radial-gradient(ellipse at 88% 34%,rgba(88,111,151,.10),transparent 31%),
+    linear-gradient(180deg,#171421 0%,#15121e 55%,#181522 100%);
+}
+
+/* A fine, low-contrast waveform: intentionally atmospheric, never dominant. */
+body::after{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  opacity:1;
+  background-repeat:no-repeat;
+  background-position:center 10vh;
+  background-size:min(1500px,112vw) auto;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 520' fill='none'%3E%3Cpath d='M0 260 C95 260 100 260 145 260 S205 245 230 260 S265 315 290 260 S330 170 355 260 S395 350 420 260 S460 220 485 260 S525 285 550 260 S590 190 615 260 S655 330 680 260 S720 235 745 260 S785 275 810 260 S850 205 875 260 S915 315 940 260 S980 235 1005 260 S1045 280 1070 260 S1110 185 1135 260 S1175 335 1200 260 S1240 225 1265 260 S1305 280 1330 260 S1370 215 1395 260 S1435 290 1460 260 S1500 260 1600 260' stroke='%236f5399' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M0 260 H1600' stroke='%236f5399' stroke-opacity='.28' stroke-width='.7' stroke-dasharray='2 10'/%3E%3C/svg%3E");
+  mask-image:linear-gradient(180deg,transparent 0%,black 18%,black 65%,transparent 100%);
+}
+html[data-theme="dark"] body::after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 520' fill='none'%3E%3Cpath d='M0 260 C95 260 100 260 145 260 S205 245 230 260 S265 315 290 260 S330 170 355 260 S395 350 420 260 S460 220 485 260 S525 285 550 260 S590 190 615 260 S655 330 680 260 S720 235 745 260 S785 275 810 260 S850 205 875 260 S915 315 940 260 S980 235 1005 260 S1045 280 1070 260 S1110 185 1135 260 S1175 335 1200 260 S1240 225 1265 260 S1305 280 1330 260 S1370 215 1395 260 S1435 290 1460 260 S1500 260 1600 260' stroke='%23c6abf2' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M0 260 H1600' stroke='%23c6abf2' stroke-opacity='.28' stroke-width='.7' stroke-dasharray='2 10'/%3E%3C/svg%3E");
+}
+
+/* Keep the CMS page canvas transparent so the atmosphere can show through. */
+#main-content,
+#main-content>.page-view{
+  background-color:transparent;
+}
+
+/* Premium glass header with a restrained plum tint. */
+.pv-header{
+  background:color-mix(in srgb,#fbf9fd 86%,transparent)!important;
+  border-bottom:1px solid rgba(128,105,157,.16)!important;
+  box-shadow:0 8px 28px rgba(45,31,66,.035);
+  backdrop-filter:blur(18px) saturate(125%);
+  -webkit-backdrop-filter:blur(18px) saturate(125%);
+}
+html[data-theme="dark"] .pv-header{
+  background:color-mix(in srgb,#171421 84%,transparent)!important;
+  border-bottom-color:rgba(197,173,231,.13)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.12);
+}
+
+/* Hero gets the strongest, but still restrained, audio-studio treatment. */
+#main-content .page-view[data-page="home"] .pv-hero{
+  position:relative;
+  isolation:isolate;
+}
+#main-content .page-view[data-page="home"] .pv-hero::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 -8vw;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 78% 44%,rgba(172,139,213,.13),transparent 35%),
+    linear-gradient(90deg,transparent 0%,rgba(152,125,190,.035) 52%,transparent 100%);
+}
+html[data-theme="dark"] #main-content .page-view[data-page="home"] .pv-hero::before{
+  background:
+    radial-gradient(ellipse at 78% 44%,rgba(150,117,205,.16),transparent 36%),
+    linear-gradient(90deg,transparent 0%,rgba(171,147,211,.035) 52%,transparent 100%);
+}
+
+/* Give media and portfolio surfaces a more deliberate, studio-grade finish. */
+#main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card){
+  border-color:color-mix(in srgb,var(--line,#ded5f2) 78%,#9d83bf 22%);
+  box-shadow:0 12px 34px rgba(43,29,65,.045);
+  transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+#main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card):hover{
+  border-color:rgba(151,119,190,.48);
+  box-shadow:0 18px 42px rgba(43,29,65,.085);
+}
+html[data-theme="dark"] #main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card){
+  border-color:rgba(184,160,218,.19);
+  box-shadow:0 14px 38px rgba(0,0,0,.16);
+}
+html[data-theme="dark"] #main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card):hover{
+  border-color:rgba(196,169,235,.38);
+  box-shadow:0 18px 44px rgba(0,0,0,.24);
+}
+
+/* Audio players are the clearest functional expression of the studio identity. */
+#main-content .page-view audio{
+  accent-color:#8e75b6;
+}
+#main-content .page-view :is(.cms-audio-work-card,.featured-portfolio-card) audio{
+  border-radius:999px;
+}
+html[data-theme="dark"] #main-content .page-view audio{
+  accent-color:#c0a4e8;
+}
+
+/* Reduced-motion users get the same finished appearance without transitions. */
+@media(prefers-reduced-motion:reduce){
+  #main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card){
+    transition:none;
+  }
+}
