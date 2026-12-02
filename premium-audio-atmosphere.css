@@ -331,17 +331,17 @@ html:not([data-theme="dark"]) #main-content .page-view :is(.featured-portfolio-c
 }
 
 
-/* Audio-reactive signature waveform: slow horizontal drift with a
-   restrained beat accent. The original SVG geometry stays still. */
-body::after{
-  transform:none!important;
-  background-position:calc(50% + var(--pv-wave-drift,0px)) 8vh;
-  opacity:calc(.96 + var(--pv-wave-accent,0)*.04);
+/* Audio-reactive signature waveform. CSS provides the reliable base
+   movement; live audio analysis adds a restrained transient accent when available. */
+html.pv-wave-playing body::after{
+  animation:pvSignatureWaveDrift 7s ease-in-out infinite;
+  opacity:calc(.96 + var(--pv-wave-accent,0)*.08);
   will-change:background-position,opacity;
 }
-html[data-theme="dark"] body::after{
-  background-position:calc(50% + var(--pv-wave-drift,0px)) 8vh;
+@keyframes pvSignatureWaveDrift{
+  0%,100%{background-position:calc(50% - 20px) 8vh}
+  50%{background-position:calc(50% + 20px) 8vh}
 }
 @media(prefers-reduced-motion:reduce){
-  body::after{background-position:center 8vh!important;opacity:1!important;will-change:auto}
+  html.pv-wave-playing body::after{animation:none!important;opacity:1!important;will-change:auto}
 }
