@@ -329,3 +329,16 @@ html:not([data-theme="dark"]) #main-content .page-view :is(.featured-portfolio-c
 html:not([data-theme="dark"]) #main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card):hover{
   border-color:rgba(143,111,169,.25)!important;
 }
+
+
+/* Audio-reactive signature waveform: restrained movement driven by the
+   floating player's live analyser. The SVG remains the visual foundation. */
+body::after{
+  transform-origin:center center;
+  transform:scaleY(calc(1 + var(--pv-wave-energy,0) * .075 + var(--pv-wave-beat,0) * .11));
+  transition:transform 70ms linear;
+  will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){
+  body::after{transform:none!important;transition:none!important}
+}
