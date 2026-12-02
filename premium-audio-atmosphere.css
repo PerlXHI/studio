@@ -136,3 +136,21 @@ html[data-theme="dark"] #main-content .page-view audio{
     transition:none;
   }
 }
+
+/* Remove the site's pre-existing waveform artwork; keep the new subtle
+   single-line atmosphere above and all functional audio-player controls. */
+html[data-active-view]:not([data-active-view="home"]) #main-content{
+  background-image:none!important;
+}
+html[data-theme="dark"][data-active-view]:not([data-active-view="home"]) #main-content{
+  background-image:none!important;
+}
+.wave,
+.float-wave,
+.pv-wave-card,
+.catalog-art-wave,
+.product-detail-preview-wave,
+.asset-placeholder-wave,
+.freebie-placeholder-wave{
+  display:none!important;
+}
