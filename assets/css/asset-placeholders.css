@@ -271,3 +271,15 @@ html[data-theme="dark"] #main-content .page-view[data-page="freebies"] .freebies
     text-align:left;
   }
 }
+
+
+/* Floating audio player now uses the dedicated ethereal cover artwork. */
+#pvAudioDock[data-empty="true"] .pv-audio-track img,
+#pvAudioDock[data-cover-empty="true"]:not([data-empty="true"]) .pv-audio-track img{opacity:1!important}
+#pvAudioDock[data-empty="true"] .pv-audio-track:before,
+#pvAudioDock[data-cover-empty="true"]:not([data-empty="true"]) .pv-audio-track:before{display:none!important;content:none!important}
+
+html[data-theme="dark"] #pvAudioDock[data-empty="true"] .pv-audio-track:before,
+html[data-theme="dark"] #pvAudioDock[data-cover-empty="true"]:not([data-empty="true"]) .pv-audio-track:before{display:none!important;content:none!important}
+html[data-theme="dark"] #pvAudioDock[data-empty="true"] .pv-audio-track img,
+html[data-theme="dark"] #pvAudioDock[data-cover-empty="true"]:not([data-empty="true"]) .pv-audio-track img{opacity:1!important}
