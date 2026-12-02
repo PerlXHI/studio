@@ -136,3 +136,29 @@ html[data-theme="dark"] #main-content .page-view audio{
     transition:none;
   }
 }
+
+
+/* Richer ambient lighting + ultra-fine grain.
+   Decorative only: keeps the mascot waveform and existing sound-wave line untouched. */
+body::before{
+  background-image:
+    radial-gradient(ellipse at 12% 12%,rgba(178,139,220,.25),transparent 38%),
+    radial-gradient(ellipse at 88% 28%,rgba(224,174,208,.20),transparent 36%),
+    radial-gradient(ellipse at 52% 100%,rgba(177,158,218,.12),transparent 42%),
+    linear-gradient(180deg,#fbf9fe 0%,#f5f0fa 52%,#faf7fc 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E");
+  background-size:auto,auto,auto,auto,180px 180px;
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat;
+  background-blend-mode:normal,normal,normal,normal,soft-light;
+}
+html[data-theme="dark"] body::before{
+  background-image:
+    radial-gradient(ellipse at 12% 12%,rgba(143,104,194,.30),transparent 39%),
+    radial-gradient(ellipse at 88% 30%,rgba(104,91,157,.22),transparent 37%),
+    radial-gradient(ellipse at 50% 100%,rgba(111,82,151,.17),transparent 44%),
+    linear-gradient(180deg,#1b1727 0%,#15121e 54%,#1a1625 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.19'/%3E%3C/svg%3E");
+  background-size:auto,auto,auto,auto,180px 180px;
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat;
+  background-blend-mode:screen,normal,normal,normal,soft-light;
+}
