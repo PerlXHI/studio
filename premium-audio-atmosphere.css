@@ -331,19 +331,19 @@ html:not([data-theme="dark"]) #main-content .page-view :is(.featured-portfolio-c
 }
 
 
-/* Beat-shaped waveform: displace the SVG paths themselves rather than
-   translating or scaling the complete background artwork. */
+/* Live audio spectrum replaces the static signature line only during playback. */
 html.pv-wave-playing body::after{opacity:0!important}
 .pv-beat-wave-overlay{
   position:fixed;z-index:0;top:8vh;left:50%;display:none;
   width:min(1600px,118vw);height:520px;overflow:visible;
-  pointer-events:none;opacity:.96;transform:translateX(-50%);
-  -webkit-mask-image:linear-gradient(180deg,transparent 0%,black 10%,black 82%,transparent 100%);
-  mask-image:linear-gradient(180deg,transparent 0%,black 10%,black 82%,transparent 100%);
-  filter:drop-shadow(0 0 4px rgba(177,143,219,.09));
+  pointer-events:none;opacity:.94;transform:translateX(-50%);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,black 12%,black 84%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,black 12%,black 84%,transparent 100%);
+  filter:drop-shadow(0 0 5px rgba(177,143,219,.12));
 }
 html.pv-wave-playing .pv-beat-wave-overlay{display:block}
-html[data-theme="dark"] .pv-beat-wave-overlay{opacity:1;filter:brightness(1.06) drop-shadow(0 0 5px rgba(198,171,242,.13))}
+html[data-theme="dark"] .pv-beat-wave-overlay{opacity:1;filter:brightness(1.08) drop-shadow(0 0 6px rgba(198,171,242,.16))}
+.pv-spectrum-bar{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){
   .pv-beat-wave-overlay{display:none!important}
   html.pv-wave-playing body::after{opacity:1!important}
