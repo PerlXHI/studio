@@ -2944,6 +2944,44 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  const play=document.getElementById("pvAudioPlay"),previous=document.getElementById("pvAudioPrevious"),next=document.getElementById("pvAudioNext");
  const seek=document.getElementById("pvAudioSeek"),time=document.getElementById("pvAudioTime"),empty=document.getElementById("pvAudioEmpty");
  let tracks=[],current=0;
+ let visualContext=null,visualAnalyser=null,visualSource=null,visualFrame=0,visualRetry=false;
+ const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function setupVisualAnalyser(){
+  if(visualAnalyser)return true;
+  try{
+   const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return false;
+   visualContext=visualContext||new AudioCtor();
+   visualAnalyser=visualContext.createAnalyser();visualAnalyser.fftSize=1024;visualAnalyser.smoothingTimeConstant=.78;
+   visualSource=visualContext.createMediaElementSource(audio);
+   visualSource.connect(visualAnalyser);visualAnalyser.connect(visualContext.destination);
+   return true;
+  }catch(error){visualAnalyser=null;return false}
+ }
+ function stopReactiveWave(){
+  if(visualFrame){cancelAnimationFrame(visualFrame);visualFrame=0}
+  document.documentElement.style.setProperty("--pv-wave-energy","0");
+  document.documentElement.style.setProperty("--pv-wave-beat","0");
+ }
+ function startReactiveWave(){
+  if(reducedMotion||!setupVisualAnalyser())return;
+  if(visualContext.state==="suspended")visualContext.resume().catch(function(){});
+  if(visualFrame)return;
+  const wave=new Uint8Array(visualAnalyser.fftSize),freq=new Uint8Array(visualAnalyser.frequencyBinCount);
+  let previousBass=0;
+  function draw(){
+   if(audio.paused||audio.ended){stopReactiveWave();return}
+   visualAnalyser.getByteTimeDomainData(wave);visualAnalyser.getByteFrequencyData(freq);
+   let sum=0;for(let i=0;i<wave.length;i++){const v=(wave[i]-128)/128;sum+=v*v}
+   const rms=Math.sqrt(sum/wave.length);
+   let bass=0;for(let i=0;i<Math.min(12,freq.length);i++)bass+=freq[i];bass/=Math.min(12,freq.length)*255;
+   const beat=Math.max(0,Math.min(1,(bass-previousBass-.018)*8));previousBass=previousBass*.72+bass*.28;
+   const energy=Math.max(0,Math.min(1,rms*3.8));
+   document.documentElement.style.setProperty("--pv-wave-energy",energy.toFixed(3));
+   document.documentElement.style.setProperty("--pv-wave-beat",beat.toFixed(3));
+   visualFrame=requestAnimationFrame(draw);
+  }
+  visualFrame=requestAnimationFrame(draw);
+ }
  function safeUrl(value){try{const url=new URL(String(value||""));return url.protocol==="https:"?url.href:""}catch{return""}}
  function formatTime(value){if(!Number.isFinite(value)||value<0)return"0:00";const m=Math.floor(value/60),s=Math.floor(value%60);return m+":"+String(s).padStart(2,"0")}
  function currentTrack(){return tracks[current]||null}
@@ -2960,7 +2998,7 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   if(!tracks.length)return;
   current=(index+tracks.length)%tracks.length;
   const track=currentTrack();
-  audio.pause();audio.src=track.src;audio.loop=track.loop!==false;audio.load();
+  audio.pause();stopReactiveWave();visualRetry=false;audio.crossOrigin="anonymous";audio.src=track.src;audio.loop=track.loop!==false;audio.load();
   title.textContent=track.title;artist.textContent=track.artist||"Perivelle Studio";
   dock.dataset.coverEmpty=String(!track.cover);
   cover.src=track.cover||"assets/brand/pfp.webp";
@@ -2984,9 +3022,16 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
  play.addEventListener("click",function(){if(!currentTrack())return;if(audio.paused)audio.play().catch(()=>{artist.textContent="Audio could not be played. Check the file URL.";});else audio.pause()});
  previous.addEventListener("click",function(){loadTrack(current-1,true)});
  next.addEventListener("click",function(){loadTrack(current+1,true)});
- audio.addEventListener("play",sync);audio.addEventListener("pause",sync);audio.addEventListener("timeupdate",sync);audio.addEventListener("loadedmetadata",sync);
- audio.addEventListener("ended",function(){if(tracks.length>1&&!audio.loop)loadTrack(current+1,true);sync()});
- audio.addEventListener("error",function(){if(currentTrack())artist.textContent="Audio file could not be loaded";sync()});
+ audio.addEventListener("play",function(){sync();startReactiveWave()});
+ audio.addEventListener("pause",function(){sync();stopReactiveWave()});
+ audio.addEventListener("timeupdate",sync);audio.addEventListener("loadedmetadata",sync);
+ audio.addEventListener("ended",function(){stopReactiveWave();if(tracks.length>1&&!audio.loop)loadTrack(current+1,true);sync()});
+ audio.addEventListener("error",function(){
+  if(currentTrack()&&audio.crossOrigin==="anonymous"&&!visualRetry){
+   visualRetry=true;const source=audio.src;audio.removeAttribute("crossorigin");audio.src=source;audio.load();artist.textContent="Audio mode · waveform unavailable for this source";sync();return;
+  }
+  if(currentTrack())artist.textContent="Audio file could not be loaded";sync();
+ });
  seek.addEventListener("input",function(){if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=audio.duration*(Number(seek.value)/100)});
  /* Audio dock hover (2026-11-30): hover open/close only on devices with a real hover capability. On touch the panel opens/closes only via the toggle button (.is-open) — otherwise the tap fires mouseenter then click, and the sticky touch :hover keeps the panel stuck open. */
  if(window.matchMedia("(hover: hover)").matches){dock.addEventListener("mouseenter",()=>{dock.classList.add("is-open");compact.setAttribute("aria-expanded","true")});dock.addEventListener("mouseleave",()=>{if(!dock.classList.contains("is-playing")){dock.classList.remove("is-open");compact.setAttribute("aria-expanded","false")}})}
