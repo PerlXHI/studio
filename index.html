@@ -2341,6 +2341,16 @@ html[data-theme="dark"] .pv-wave-card i{
 <link rel="stylesheet" href="premium-audio-atmosphere.css">
 </head>
 <body>
+<svg id="pvBeatWaveOverlay" class="pv-beat-wave-overlay" viewBox="0 0 1600 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="pvBeatWaveWarp" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
+      <feTurbulence id="pvBeatWaveNoise" type="fractalNoise" baseFrequency=".002 .012" numOctaves="1" seed="8" result="waveNoise"/>
+      <feDisplacementMap id="pvBeatWaveDisplace" in="SourceGraphic" in2="waveNoise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <image href="/assets/illustrations/signature-background-waveform.svg" x="0" y="0" width="1600" height="520" filter="url(#pvBeatWaveWarp)"/>
+</svg>
+
 <div class="pv-welcome-gate" id="pvWelcomeGate" role="dialog" aria-modal="true" aria-labelledby="pvWelcomeTitle">
   <div class="pv-welcome-card">
     <div class="pv-welcome-orbit" aria-hidden="true"><span>✦</span><i></i><i></i></div>
@@ -2957,12 +2967,14 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
    return true;
   }catch(error){visualAnalyser=null;return false}
  }
+ const beatDisplace=document.getElementById("pvBeatWaveDisplace");
+ const beatNoise=document.getElementById("pvBeatWaveNoise");
  function stopReactiveWave(){
   if(visualFrame){cancelAnimationFrame(visualFrame);visualFrame=0}
   document.documentElement.classList.remove("pv-wave-playing");
-  document.documentElement.style.setProperty("--pv-wave-energy","0");
-  document.documentElement.style.setProperty("--pv-wave-beat","0");
   document.documentElement.style.setProperty("--pv-wave-accent","0");
+  if(beatDisplace)beatDisplace.setAttribute("scale","0");
+  if(beatNoise)beatNoise.setAttribute("baseFrequency",".002 .012");
  }
  function startReactiveWave(){
   if(reducedMotion)return;
@@ -2971,19 +2983,25 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
   if(analyserReady&&visualContext.state==="suspended")visualContext.resume().catch(function(){});
   if(visualFrame)return;
   const freq=analyserReady?new Uint8Array(visualAnalyser.frequencyBinCount):null;
-  let previousBass=0,smoothedBeat=0,lastFrame=0;
+  let previousBass=0,smoothedBass=0,smoothedTransient=0,lastFrame=0;
   function draw(timestamp){
    if(audio.paused||audio.ended){stopReactiveWave();return}
    const delta=lastFrame?Math.min((timestamp-lastFrame)/1000,.05):.016;lastFrame=timestamp;
-   let beat=0;
+   let bass=0,transient=0;
    if(visualAnalyser&&freq){
     visualAnalyser.getByteFrequencyData(freq);
-    let bass=0;for(let i=0;i<Math.min(14,freq.length);i++)bass+=freq[i];bass/=Math.min(14,freq.length)*255;
-    const transient=Math.max(0,Math.min(1,(bass-previousBass-.025)*5.5));previousBass=previousBass*.82+bass*.18;
-    smoothedBeat+=(transient-smoothedBeat)*(1-Math.exp(-delta*(transient>smoothedBeat?18:5)));
-    beat=smoothedBeat;
+    const count=Math.min(18,freq.length);
+    for(let i=1;i<count;i++)bass+=freq[i];
+    bass/=Math.max(1,count-1)*255;
+    smoothedBass+=(bass-smoothedBass)*(1-Math.exp(-delta*8));
+    transient=Math.max(0,Math.min(1,(bass-previousBass-.018)*7));
+    previousBass=previousBass*.78+bass*.22;
+    smoothedTransient+=(transient-smoothedTransient)*(1-Math.exp(-delta*(transient>smoothedTransient?24:7)));
    }
-   document.documentElement.style.setProperty("--pv-wave-accent",Math.min(1,beat).toFixed(3));
+   const accent=Math.min(1,smoothedTransient);
+   if(beatDisplace)beatDisplace.setAttribute("scale",(1.5+smoothedBass*7+accent*24).toFixed(2));
+   if(beatNoise)beatNoise.setAttribute("baseFrequency",(0.0018+smoothedBass*.0012).toFixed(4)+" .012");
+   document.documentElement.style.setProperty("--pv-wave-accent",accent.toFixed(3));
    visualFrame=requestAnimationFrame(draw);
   }
   visualFrame=requestAnimationFrame(draw);
