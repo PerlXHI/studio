@@ -3039,10 +3039,16 @@ $("#search").addEventListener("input",renderProducts);$("#mood").addEventListene
     const maxBin=Math.max(2,freq.length-1);
     for(let i=0;i<spectrumPointCount;i++){
      const t=i/Math.max(1,spectrumPointCount-1);
-     const bin=Math.min(maxBin,Math.max(1,Math.floor(1+Math.pow(t,2.05)*(maxBin*.88))));
+     // Compress the bass-heavy lower bins toward the left edge so the
+     // midrange and treble have enough horizontal room to animate as well.
+     const frequencyPosition=Math.pow(t,.78);
+     const bin=Math.min(maxBin,Math.max(1,Math.floor(1+frequencyPosition*(maxBin*.88))));
      const raw=freq[bin]/255;
-     const target=1.5+Math.pow(raw,1.08)*78;
-     spectrumLevels[i]+=(target-spectrumLevels[i])*(1-Math.exp(-delta*(target>spectrumLevels[i]?20:8)));
+     // Gentle nonlinear compression reveals quieter upper frequencies
+     // without flattening the natural dynamics of the audio.
+     const balancedLevel=Math.min(1,Math.pow(raw,.76)*(1+.18*t));
+     const target=1.5+balancedLevel*76;
+     spectrumLevels[i]+=(target-spectrumLevels[i])*(1-Math.exp(-delta*(target>spectrumLevels[i]?18:7)));
      if(i<16)bass+=raw;
     }
     bass/=16;
