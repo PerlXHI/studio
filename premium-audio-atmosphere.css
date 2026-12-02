@@ -331,14 +331,17 @@ html:not([data-theme="dark"]) #main-content .page-view :is(.featured-portfolio-c
 }
 
 
-/* Audio-reactive signature waveform: restrained movement driven by the
-   floating player's live analyser. The SVG remains the visual foundation. */
+/* Audio-reactive signature waveform: slow horizontal drift with a
+   restrained beat accent. The original SVG geometry stays still. */
 body::after{
-  transform-origin:center center;
-  transform:scaleY(calc(1 + var(--pv-wave-energy,0) * .075 + var(--pv-wave-beat,0) * .11));
-  transition:transform 70ms linear;
-  will-change:transform;
+  transform:none!important;
+  background-position:calc(50% + var(--pv-wave-drift,0px)) 8vh;
+  opacity:calc(.96 + var(--pv-wave-accent,0)*.04);
+  will-change:background-position,opacity;
+}
+html[data-theme="dark"] body::after{
+  background-position:calc(50% + var(--pv-wave-drift,0px)) 8vh;
 }
 @media(prefers-reduced-motion:reduce){
-  body::after{transform:none!important;transition:none!important}
+  body::after{background-position:center 8vh!important;opacity:1!important;will-change:auto}
 }
