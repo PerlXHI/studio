@@ -2,26 +2,32 @@
 <defs>
   <linearGradient id="main" x1="0" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
     <stop stop-color="#B99AD9" stop-opacity="0"/>
-    <stop offset=".18" stop-color="#B99AD9" stop-opacity=".72"/>
-    <stop offset=".5" stop-color="#E6C9F5" stop-opacity=".9"/>
-    <stop offset=".82" stop-color="#B99AD9" stop-opacity=".65"/>
+    <stop offset=".18" stop-color="#B99AD9" stop-opacity=".56"/>
+    <stop offset=".5" stop-color="#E6C9F5" stop-opacity=".72"/>
+    <stop offset=".82" stop-color="#B99AD9" stop-opacity=".52"/>
     <stop offset="1" stop-color="#B99AD9" stop-opacity="0"/>
   </linearGradient>
   <linearGradient id="secondary" x1="0" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
     <stop stop-color="#A88BCB" stop-opacity="0"/>
-    <stop offset=".3" stop-color="#A88BCB" stop-opacity=".5"/>
-    <stop offset=".7" stop-color="#D8B7EA" stop-opacity=".55"/>
+    <stop offset=".3" stop-color="#A88BCB" stop-opacity=".34"/>
+    <stop offset=".7" stop-color="#D8B7EA" stop-opacity=".38"/>
     <stop offset="1" stop-color="#A88BCB" stop-opacity="0"/>
   </linearGradient>
+  <filter id="soft-glint" x="-100%" y="-100%" width="300%" height="300%">
+    <feGaussianBlur stdDeviation="3"/>
+  </filter>
 </defs>
 <path d="M0 264 C90 264 130 260 180 260 C230 260 245 226 285 230 C325 234 330 300 370 304 C410 308 430 208 470 205 C510 202 520 315 560 312 C600 309 620 246 660 248 C700 250 720 282 760 280 C800 278 820 220 860 218 C900 216 920 306 960 304 C1000 302 1020 244 1060 246 C1100 248 1120 280 1160 278 C1200 276 1220 226 1260 228 C1300 230 1320 292 1360 290 C1400 288 1430 258 1480 260 C1530 262 1560 264 1600 264" stroke="url(#main)" stroke-width="2.6" stroke-linecap="round"/>
 <path d="M0 264 C130 264 180 270 240 268 C300 266 330 246 390 248 C450 250 480 286 540 284 C600 282 630 238 690 240 C750 242 780 274 840 272 C900 270 930 244 990 246 C1050 248 1080 282 1140 280 C1200 278 1230 246 1290 248 C1350 250 1380 270 1440 268 C1500 266 1540 264 1600 264" stroke="url(#secondary)" stroke-width="1.8" stroke-linecap="round"/>
-<path d="M0 264 H1600" stroke="#CBB2E5" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 12"/>
-<path d="M0 264 C180 264 220 258 280 258 C340 258 360 278 420 278 C480 278 500 250 560 250 C620 250 640 272 700 272 C760 272 780 254 840 254 C900 254 920 274 980 274 C1040 274 1060 252 1120 252 C1180 252 1200 270 1260 270 C1320 270 1360 260 1420 260 C1480 260 1520 264 1600 264" stroke="#F0DDFB" stroke-opacity=".52" stroke-width="1.15" stroke-linecap="round"/>
-<g fill="#FFF8FF" opacity=".85">
-<circle cx="470" cy="205" r="2.8"/><circle cx="860" cy="218" r="3"/><circle cx="1360" cy="290" r="2.6"/>
-</g>
-<g stroke="#FFF8FF" stroke-width="1.15" stroke-linecap="round" opacity=".65">
-<path d="M470 195v20M460 205h20"/><path d="M860 207v22M849 218h22"/><path d="M1360 281v18M1351 290h18"/>
+<path d="M0 264 H1600" stroke="#CBB2E5" stroke-opacity=".10" stroke-width="1" stroke-dasharray="2 12"/>
+<path d="M0 264 C180 264 220 258 280 258 C340 258 360 278 420 278 C480 278 500 250 560 250 C620 250 640 272 700 272 C760 272 780 254 840 254 C900 254 920 274 980 274 C1040 274 1060 252 1120 252 C1180 252 1200 270 1260 270 C1320 270 1360 260 1420 260 C1480 260 1520 264 1600 264" stroke="#F0DDFB" stroke-opacity=".36" stroke-width="1.15" stroke-linecap="round"/>
+<!-- Soft ambient glints: no starbursts or hard sparkle crosses. -->
+<g fill="#FFF8FF">
+  <circle cx="470" cy="205" r="7" opacity=".11" filter="url(#soft-glint)"/>
+  <circle cx="470" cy="205" r="1.4" opacity=".2"/>
+  <circle cx="860" cy="218" r="8" opacity=".15" filter="url(#soft-glint)"/>
+  <circle cx="860" cy="218" r="1.5" opacity=".21"/>
+  <circle cx="1360" cy="290" r="6" opacity=".09" filter="url(#soft-glint)"/>
+  <circle cx="1360" cy="290" r="1.2" opacity=".18"/>
 </g>
 </svg>

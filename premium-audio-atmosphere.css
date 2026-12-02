@@ -232,3 +232,84 @@ html[data-theme="dark"] body::after{
   background-position:center 8vh;
   background-size:min(1600px,118vw) 520px;
 }
+
+
+/* Ethereal refinement — very subtle, preserving the existing site system. */
+:root{
+  --pv-ui-section:clamp(58px,6.2vw,82px);
+  --pv-ui-grid-gap:clamp(16px,2vw,22px);
+}
+
+/* Let the atmosphere support the content rather than compete with it. */
+body::before{opacity:.86}
+html[data-theme="dark"] body::before{opacity:.9}
+
+/* A quieter halo keeps the signature waveform legible without looking neon. */
+body::after{
+  filter:drop-shadow(0 0 4px rgba(177,143,219,.09));
+}
+html[data-theme="dark"] body::after{
+  filter:brightness(1.06) drop-shadow(0 0 5px rgba(198,171,242,.13));
+}
+
+/* The hero keeps its soft lavender atmosphere, with less visible bloom. */
+#main-content .page-view[data-page="home"] .pv-hero::before{
+  background:
+    radial-gradient(ellipse at 78% 44%,rgba(172,139,213,.075),transparent 38%),
+    linear-gradient(90deg,transparent 0%,rgba(152,125,190,.022) 52%,transparent 100%);
+}
+html[data-theme="dark"] #main-content .page-view[data-page="home"] .pv-hero::before{
+  background:
+    radial-gradient(ellipse at 78% 44%,rgba(150,117,205,.09),transparent 39%),
+    linear-gradient(90deg,transparent 0%,rgba(171,147,211,.025) 52%,transparent 100%);
+}
+
+/* Softer surfaces: fine borders and restrained depth, not glowing cards. */
+#main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card){
+  box-shadow:0 8px 24px rgba(43,29,65,.035)!important;
+  transition:border-color .24s ease,box-shadow .24s ease,transform .24s ease;
+}
+#main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card):hover{
+  box-shadow:0 13px 30px rgba(43,29,65,.065)!important;
+  transform:translateY(-2px);
+}
+html[data-theme="dark"] #main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card){
+  box-shadow:0 9px 26px rgba(0,0,0,.13)!important;
+}
+html[data-theme="dark"] #main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card):hover{
+  box-shadow:0 14px 32px rgba(0,0,0,.19)!important;
+}
+
+/* A calmer heading weight gives the identity a more editorial, ethereal feel. */
+#main-content .page-view :is(h1,h2,h3,h4,h5,h6){
+  font-weight:600!important;
+}
+#main-content .page-view[data-page="home"] .pv-hero h1{
+  font-weight:700!important;
+  letter-spacing:-.055em!important;
+  line-height:1.06!important;
+}
+#main-content .page-view :is(.pv-section-head h2,.section-head h2){
+  letter-spacing:-.035em;
+  line-height:1.12;
+}
+#main-content .page-view :is(.pv-hero-copy>p,.pv-section-head p,.section-head .sub){
+  line-height:1.72;
+}
+
+/* The glass header should read as a quiet layer, not a floating panel. */
+.pv-header{
+  box-shadow:0 5px 20px rgba(45,31,66,.025)!important;
+  backdrop-filter:blur(16px) saturate(112%);
+  -webkit-backdrop-filter:blur(16px) saturate(112%);
+}
+html[data-theme="dark"] .pv-header{
+  box-shadow:0 5px 20px rgba(0,0,0,.09)!important;
+}
+
+@media(prefers-reduced-motion:reduce){
+  #main-content .page-view :is(.featured-portfolio-card,.pv-work-card,.pv-service-card,.team-card,.service-card){
+    transition:none!important;
+    transform:none!important;
+  }
+}
